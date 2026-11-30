@@ -1,8 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "AcademicPolishingEditsDraft",
+  "description": "Compact Patch-Mode or Full-Mode sentence edit draft. In Patch Mode, omit unchanged sentences and omit 'original' to save output tokens; audit_and_compile_polish.py restores untouched sentences verbatim from segmented_case.json.",
   "type": "object",
-  "required": ["case_id", "target_register", "target_language", "glossary", "abbreviations", "sentences"],
+  "required": ["case_id"],
   "properties": {
     "case_id": { "type": "string" },
     "target_register": {
@@ -36,7 +37,8 @@
         "properties": {
           "abbr": { "type": "string" },
           "full_form": { "type": "string" },
-          "first_mention_sentence_id": { "type": "string" }
+          "first_mention_sentence_id": { "type": "string" },
+          "section_independent": { "type": "boolean" }
         }
       }
     },
@@ -44,7 +46,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["sentence_id", "original", "revised", "changed", "edit_types", "reason", "risk_level", "needs_human_confirmation"],
+        "required": ["sentence_id", "revised", "edit_types", "reason"],
         "properties": {
           "sentence_id": { "type": "string" },
           "section": { "type": "string" },
@@ -57,7 +59,8 @@
           "risk_level": { "type": "string", "enum": ["low", "medium", "high"] },
           "needs_human_confirmation": { "type": "boolean" },
           "confirmation_note": { "type": "string" },
-          "allow_numeric_format_change": { "type": "boolean" }
+          "allow_numeric_format_change": { "type": "boolean" },
+          "allow_hedge_drop": { "type": "boolean" }
         }
       }
     },

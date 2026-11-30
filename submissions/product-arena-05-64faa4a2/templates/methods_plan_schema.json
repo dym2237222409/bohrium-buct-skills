@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "MethodsAndExperimentsPlan",
+  "description": "Compact structured verification plan for scipdf-methods-experiments-writer. Full manuscript prose may be passed externally via --manuscript /app/work/manuscript_draft.md or inline via prose_sections.",
   "type": "object",
   "required": [
     "case_id",
@@ -8,19 +9,25 @@
     "method_steps",
     "experimental_setup",
     "parameter_table",
-    "datasets",
-    "baselines",
     "reproducibility_checklist",
     "limitations",
     "conflict_resolutions",
     "author_questions",
-    "prose_sections",
     "change_records"
   ],
   "properties": {
     "case_id": { "type": "string" },
     "language": { "type": "string", "enum": ["zh", "en", "bilingual"] },
+    "domain_profile": {
+      "type": "string",
+      "enum": ["computational_ml", "wetlab_chemistry_materials", "simulation_dft_md", "general_scientific"]
+    },
     "target_format": { "type": "string", "enum": ["markdown", "latex", "both"] },
+    "section_headings": {
+      "type": "object",
+      "description": "Optional custom headings overriding default chapter/section titles when compiling prose_sections.",
+      "additionalProperties": { "type": "string" }
+    },
     "method_steps": {
       "type": "array",
       "minItems": 1,
@@ -40,12 +47,16 @@
     },
     "experimental_setup": {
       "type": "object",
-      "required": ["training", "validation", "testing", "hardware", "software_versions", "random_seeds", "repeat_count"],
+      "description": "Provide EITHER (training, validation, testing) for ML OR (preparation_or_synthesis, execution_or_reaction, characterization_or_evaluation) for wet-lab/simulation.",
       "properties": {
         "training": { "type": "string" },
         "validation": { "type": "string" },
         "testing": { "type": "string" },
+        "preparation_or_synthesis": { "type": "string" },
+        "execution_or_reaction": { "type": "string" },
+        "characterization_or_evaluation": { "type": "string" },
         "hardware": { "type": "string" },
+        "instruments": { "type": "array", "items": { "type": "string" } },
         "software_versions": { "type": "array", "items": { "type": "string" } },
         "random_seeds": { "type": "string" },
         "repeat_count": { "type": "string" },
@@ -54,6 +65,7 @@
     },
     "parameter_table": {
       "type": "array",
+      "minItems": 1,
       "items": {
         "type": "object",
         "required": ["name", "canonical_key", "value", "unit", "target_component", "source_locator", "verification_status"],
@@ -68,14 +80,17 @@
         }
       }
     },
-    "datasets": {
+    "datasets_or_materials": {
       "type": "array",
+      "description": "Datasets (for ML/computation) or Chemical Reagents/Materials/Samples (for wet-lab/simulation). Alias: 'datasets'.",
       "items": {
         "type": "object",
-        "required": ["name", "version", "size", "preprocessing", "split_strategy", "subset_roles", "source_locator"],
+        "required": ["name", "source_locator"],
         "properties": {
           "name": { "type": "string" },
           "version": { "type": "string" },
+          "purity_or_grade": { "type": "string" },
+          "cas_or_supplier": { "type": "string" },
           "size": { "type": "string" },
           "preprocessing": { "type": "string" },
           "split_strategy": { "type": "string" },
@@ -84,30 +99,44 @@
         }
       }
     },
-    "baselines": {
+    "datasets": {
       "type": "array",
+      "items": { "type": "object" }
+    },
+    "baselines_or_controls": {
+      "type": "array",
+      "description": "Baseline models (for ML) or Blank/Control/Reference groups (for wet-lab/simulation). Alias: 'baselines'.",
       "items": {
         "type": "object",
-        "required": ["name", "version", "same_budget_verified", "metrics", "statistical_test", "source_locator"],
+        "required": ["name", "metrics", "source_locator"],
         "properties": {
           "name": { "type": "string" },
           "version": { "type": "string" },
           "same_budget_verified": { "type": "string" },
+          "control_condition_verified": { "type": "string" },
           "metrics": { "type": "string" },
           "statistical_test": { "type": "string" },
           "source_locator": { "type": "string" }
         }
       }
     },
+    "baselines": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
     "reproducibility_checklist": {
       "type": "object",
-      "required": ["code_version", "environment", "commands", "seeds", "data_access"],
       "properties": {
         "code_version": { "type": "string" },
+        "protocol_or_code_version": { "type": "string" },
         "environment": { "type": "string" },
+        "environment_or_instruments": { "type": "string" },
         "commands": { "type": "array", "items": { "type": "string" } },
+        "commands_or_key_conditions": { "type": "array", "items": { "type": "string" } },
         "seeds": { "type": "string" },
-        "data_access": { "type": "string" }
+        "seeds_or_repeats": { "type": "string" },
+        "data_access": { "type": "string" },
+        "data_or_reagent_access": { "type": "string" }
       }
     },
     "limitations": {
@@ -151,12 +180,14 @@
     },
     "prose_sections": {
       "type": "object",
-      "required": ["method_steps", "experimental_setup", "datasets_and_splits", "baselines_and_evaluation", "reproducibility_and_limitations"],
+      "description": "Optional inline prose sections when --manuscript is not passed externally.",
       "properties": {
         "method_steps": { "type": "string" },
         "experimental_setup": { "type": "string" },
         "datasets_and_splits": { "type": "string" },
+        "datasets_or_materials": { "type": "string" },
         "baselines_and_evaluation": { "type": "string" },
+        "baselines_or_controls": { "type": "string" },
         "reproducibility_and_limitations": { "type": "string" }
       }
     },

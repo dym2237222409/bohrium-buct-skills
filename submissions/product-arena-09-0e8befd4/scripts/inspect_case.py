@@ -3,8 +3,9 @@
 inspect_case.py — Harbor Case & Source Corpus Discovery for Nanopublication Authoring
 
 Reads /input/case.json, task.md, corpus-manifest.json (when present), and discovers
-all PDF, JSON, JATS XML, Markdown, or text materials. Initializes an honest early
-partial /app/output/result.json preserving case_id and every output_contract field.
+all PDF, JSON, JATS XML, DOCX, HTML, LaTeX, Markdown, or text materials (strictly
+excluding harness metadata files like task.md and corpus-manifest.json). Initializes
+an honest early partial /app/output/result.json preserving case_id and every output_contract field.
 """
 
 from __future__ import annotations
@@ -18,6 +19,17 @@ import shutil
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+
+EXCLUDED_META_NAMES = {
+    "case.json",
+    "resources.yaml",
+    "task.toml",
+    "task.md",
+    "instruction.md",
+    "corpus-manifest.json",
+    "readme.md",
+}
 
 
 def utc_now_iso() -> str:
@@ -60,9 +72,9 @@ def discover_materials(roots: List[Path]) -> List[Dict[str, Any]]:
             if rp in seen:
                 continue
             seen.add(rp)
-            if p.name.lower() in {"case.json", "resources.yaml", "task.toml"}:
+            if p.name.lower() in EXCLUDED_META_NAMES:
                 continue
-            if p.suffix.lower() in {".pdf", ".json", ".xml", ".md", ".txt", ".tex"}:
+            if p.suffix.lower() in {".pdf", ".json", ".xml", ".docx", ".html", ".htm", ".md", ".txt", ".tex"}:
                 found.append({
                     "path": str(p),
                     "name": p.name,
@@ -91,16 +103,27 @@ def main() -> int:
     if not cj.is_file():
         cj = None
     tm = next((p for p in [Path(args.task_md) if args.task_md else None, inp / "task.md", Path("task.md"), Path("instruction.md")] if p and p.is_file()), None)
+    manifest_p = inp / "corpus-manifest.json" if (inp / "corpus-manifest.json").is_file() else None
 
     case_data = json.loads(cj.read_text(encoding="utf-8", errors="replace")) if cj else {}
     roots = [inp, Path("environment")]
     for k in ("pdf_path", "source_path", "paper_path", "material_path", "document"):
         v = case_data.get(k)
-        if isinstance(v, str) and v.strip():
+        if isinstance(v, str) and v.strip() and len(v) < 240 and "\n" not in v:
             p = Path(v)
             if not p.is_absolute() and (inp / p).exists():
                 p = inp / p
             roots.append(p)
+    for lk in ("files", "sources", "materials", "inputs"):
+        lv = case_data.get(lk)
+        if isinstance(lv, list):
+            for it in lv:
+                s = it.get("path") if isinstance(it, dict) else (it if isinstance(it, str) else None)
+                if isinstance(s, str) and len(s) < 240 and "\n" not in s:
+                    p = Path(s)
+                    if not p.is_absolute() and (inp / p).exists():
+                        p = inp / p
+                    roots.append(p)
 
     mats = discover_materials(roots)
     case_id = case_data.get("case_id") or case_data.get("id") or "unknown_case"
@@ -110,6 +133,7 @@ def main() -> int:
         "python_version": sys.version.split()[0],
         "case_id": case_id,
         "case_json_path": str(cj) if cj else None,
+        "corpus_manifest_path": str(manifest_p) if manifest_p else None,
         "task_md_path": str(tm) if tm else None,
         "output_contract": case_data.get("output_contract"),
         "discovered_materials": mats,
@@ -119,6 +143,7 @@ def main() -> int:
             "pdfplumber": importlib.util.find_spec("pdfplumber") is not None,
             "rdflib": importlib.util.find_spec("rdflib") is not None,
             "pdftohtml": shutil.which("pdftohtml") is not None,
+            "tesseract": shutil.which("tesseract") is not None,
         },
     }
     (work / "case_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -131,14 +156,17 @@ def main() -> int:
             if isinstance(contract.get("properties"), dict):
                 for k, v in contract["properties"].items():
                     res.setdefault(k, default_value_for_spec(v))
-            elif isinstance(contract.get("required_fields"), list):
+            if isinstance(contract.get("required"), list):
+                for k in contract["required"]:
+                    if isinstance(k, str):
+                        res.setdefault(k, None)
+            if isinstance(contract.get("required_fields"), list):
                 for k in contract["required_fields"]:
                     if isinstance(k, str):
                         res.setdefault(k, None)
-            else:
-                for k, v in contract.items():
-                    if k not in {"type", "required", "$schema", "description"}:
-                        res.setdefault(k, default_value_for_spec(v))
+            for k, v in contract.items():
+                if k not in {"type", "properties", "required", "required_fields", "$schema", "description"}:
+                    res.setdefault(k, default_value_for_spec(v))
         elif isinstance(contract, list):
             for item in contract:
                 if isinstance(item, str):
@@ -150,7 +178,7 @@ def main() -> int:
         res.setdefault("input_identification", {"case_json_path": str(cj) if cj else None, "source_files": mats})
         res.setdefault("results", {})
         res.setdefault("sources", [])
-        res.setdefault("uncertainty", {"unreported_in_source": [], "unverifiable_items": ["Assertion extraction pending."], "material_conflicts": [], "human_takeover_locations": []})
+        res.setdefault("uncertainty", {"unreported_in_source": [], "unverifiable_items": [], "material_conflicts": [], "human_takeover_locations": []})
         res["change_records"] = [{"step": "inspect_case_initial_checkpoint", "timestamp": utc_now_iso(), "summary": f"Initialized checkpoint for {case_id}."}]
         rp.write_text(json.dumps(res, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

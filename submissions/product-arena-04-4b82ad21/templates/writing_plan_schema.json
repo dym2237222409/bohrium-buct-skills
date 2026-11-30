@@ -1,23 +1,21 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "IntroductionAndRelatedWorkWritingPlan",
+  "description": "Structured claim/group/gap/contribution plan. Prose may be supplied either via --prose /app/work/prose_draft.md (recommended to save JSON escaping tokens) or inline under prose_sections.",
   "type": "object",
   "required": [
     "case_id",
-    "language",
-    "citation_style",
     "background_claims",
     "related_work_groups",
     "gap_derivations",
     "contributions",
-    "prose_sections",
     "uncertainties",
     "change_records"
   ],
   "properties": {
     "case_id": { "type": "string" },
     "language": { "type": "string", "enum": ["zh", "en", "bilingual"] },
-    "citation_style": { "type": "string", "enum": ["latex-cite", "pandoc-key", "numeric", "author-year"] },
+    "citation_style": { "type": "string", "enum": ["numeric", "author-year", "latex-cite", "pandoc-key"] },
     "target_format": { "type": "string", "enum": ["markdown", "latex", "both"] },
     "background_claims": {
       "type": "array",
@@ -99,7 +97,6 @@
     },
     "prose_sections": {
       "type": "object",
-      "required": ["background", "related_work", "research_gap", "contributions"],
       "properties": {
         "background": { "type": "string" },
         "related_work": { "type": "string" },

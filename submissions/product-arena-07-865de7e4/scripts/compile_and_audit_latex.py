@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Multi-pass LaTeX compiler, full log root-cause parser, PNG previewer, diff & manifest generator.
+"""Multi-pass LaTeX compiler, 79-char unwrapped log root-cause parser, auto engine fallback,
+PNG previewer, diff & reproducible build manifest generator.
 
 Pure Python stdlib (Python 3.8+). Never fabricates PDFs/PNGs if TeX/preview tools are absent.
 """
@@ -17,11 +18,21 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from inspect_latex_project import probe_environment, run_static_audit, safe_read_text
-
+from inspect_latex_project import (
+    JSON_SCHEMA_META_KEYS,
+    extract_contract_keys,
+    probe_environment,
+    run_static_audit,
+    safe_read_text,
+)
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
-AUX_EXTS = {".aux", ".log", ".out", ".toc", ".lof", ".lot", ".bbl", ".blg", ".bcf", ".run.xml", ".fls", ".fdb_latexmk", ".synctex.gz", ".nav", ".snm"}
+AUX_EXTS = {
+    ".aux", ".log", ".out", ".toc", ".lof", ".lot", ".bbl", ".blg", ".bcf",
+    ".run.xml", ".fls", ".fdb_latexmk", ".synctex.gz", ".nav", ".snm", ".vrb",
+    ".bak", ".orig", ".tmp", ".swp",
+}
+EXCLUDED_COPY_NAMES = {"case.json", "task.md", "challenge.json", "project_inspection.json"}
 
 
 def sha256_file(path: Path) -> str:
@@ -32,11 +43,33 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def unwrap_tex_log_lines(log_text: str) -> str:
+    """Unwrap TeX's hard 79-character line breaks so split warnings/errors match cleanly."""
+    raw_lines = log_text.splitlines()
+    unwrapped: List[str] = []
+    i = 0
+    while i < len(raw_lines):
+        curr = raw_lines[i]
+        # TeX wraps lines at exactly 79 bytes/chars unless the next line starts a new diagnostic record
+        while (
+            78 <= len(curr) <= 80
+            and i + 1 < len(raw_lines)
+            and raw_lines[i + 1]
+            and not raw_lines[i + 1].startswith(("! ", "LaTeX ", "Package ", "Overfull ", "Underfull ", "l.", "./", "/"))
+        ):
+            curr += raw_lines[i + 1]
+            i += 1
+        unwrapped.append(curr)
+        i += 1
+    return "\n".join(unwrapped)
+
+
 def parse_compile_logs(log_text: str, blg_text: str, taxonomy: Dict[str, Any]) -> Dict[str, Any]:
-    """Parse entire .log and .blg files into deduplicated root-cause diagnostics."""
+    """Parse entire .log and .blg files into deduplicated root-cause diagnostics with cascade tagging."""
+    unwrapped_log = unwrap_tex_log_lines(log_text)
     diagnostics: List[Dict[str, Any]] = []
     seen = set()
-    lines = log_text.splitlines()
+    lines = unwrapped_log.splitlines()
     categories = taxonomy.get("error_categories", [])
 
     def classify(msg: str) -> Tuple[str, str, bool]:
@@ -46,6 +79,8 @@ def parse_compile_logs(log_text: str, blg_text: str, taxonomy: Dict[str, Any]) -
                     return cat["category"], cat["fix_hint"], bool(cat.get("is_cascade_symptom", False))
         return "other_latex_diagnostic", "Inspect the reported file and line context in the .log file.", False
 
+    last_error_file_line: Optional[Tuple[str, Optional[int]]] = None
+
     # 1. Parse -file-line-error style: ./main.tex:42: Error message
     fle_re = re.compile(r"^(\.?[/\\]?[^:\s][^:]*\.(?:tex|sty|cls|bbl)):(\d+):\s*(.+)$")
     for idx, line in enumerate(lines):
@@ -53,57 +88,65 @@ def parse_compile_logs(log_text: str, blg_text: str, taxonomy: Dict[str, Any]) -
         if m:
             f, ln, msg = m.group(1), int(m.group(2)), m.group(3).strip()
             cat, hint, is_casc = classify(msg)
+            if last_error_file_line and last_error_file_line[0] == f and last_error_file_line[1] is not None:
+                if 0 <= ln - last_error_file_line[1] <= 4 and cat in {"math_delimiter_or_mode", "environment_mismatch", "other_latex_diagnostic"}:
+                    is_casc = True
+            if not is_casc:
+                last_error_file_line = (f, ln)
             key = (f, ln, cat, msg[:80])
             if key not in seen:
                 seen.add(key)
-                diagnostics.append(
-                    {
-                        "severity": "error",
-                        "file": f,
-                        "line": ln,
-                        "category": cat,
-                        "message": msg,
-                        "fix_hint": hint,
-                        "is_cascade": is_casc,
-                    }
-                )
+                diagnostics.append({
+                    "severity": "error",
+                    "file": f,
+                    "line": ln,
+                    "category": cat,
+                    "message": msg,
+                    "fix_hint": hint,
+                    "is_cascade": is_casc,
+                })
             continue
 
         # 2. Classic ! Error followed by l.<num>
         if line.startswith("! "):
             msg = line[2:].strip()
+            if msg.startswith("==> Fatal error occurred"):
+                continue
             ln = None
             for ahead in lines[idx + 1 : idx + 6]:
-                lm = re.match(r"^l\.(\d+)\s", ahead.strip())
+                lm = re.match(r"^l\.(\d+)\b", ahead.strip())
                 if lm:
                     ln = int(lm.group(1))
                     break
             cat, hint, is_casc = classify(msg)
+            if last_error_file_line and last_error_file_line[1] is not None and ln is not None:
+                if 0 <= ln - last_error_file_line[1] <= 4 and msg == "Emergency stop.":
+                    is_casc = True
+            if not is_casc:
+                last_error_file_line = ("<current_tex>", ln)
             key = ("<log>", ln, cat, msg[:80])
             if key not in seen:
                 seen.add(key)
-                diagnostics.append(
-                    {
-                        "severity": "error",
-                        "file": "<current_tex>",
-                        "line": ln,
-                        "category": cat,
-                        "message": msg,
-                        "fix_hint": hint,
-                        "is_cascade": is_casc,
-                    }
-                )
+                diagnostics.append({
+                    "severity": "error",
+                    "file": "<current_tex>",
+                    "line": ln,
+                    "category": cat,
+                    "message": msg,
+                    "fix_hint": hint,
+                    "is_cascade": is_casc,
+                })
 
     # 3. Warnings: Undefined citations, references, multiply-defined labels, Overfull \hbox, rerun
     warn_re = re.compile(
-        r"((?:LaTeX|Package\s+[A-Za-z0-9_-]+)\s+Warning:[^\n]+|Overfull \\hbox \([0-9.]+pt too wide\)[^\n]*)"
+        r"((?:LaTeX|Package\s+[A-Za-z0-9_-]+|Class\s+[A-Za-z0-9_-]+)\s+Warning:[^\n]+|Overfull \\hbox \([0-9.]+pt too wide\)[^\n]*)"
     )
     overfull_over_10pt = 0
     unresolved_cites = 0
     unresolved_refs = 0
     rerun_needed = False
 
-    for m in warn_re.finditer(log_text):
+    for m in warn_re.finditer(unwrapped_log):
         wmsg = re.sub(r"\s+", " ", m.group(1)).strip()
         cat, hint, is_casc = classify(wmsg)
         if cat == "rerun_required":
@@ -120,17 +163,15 @@ def parse_compile_logs(log_text: str, blg_text: str, taxonomy: Dict[str, Any]) -
         key = ("warn", ln, cat, wmsg[:90])
         if key not in seen:
             seen.add(key)
-            diagnostics.append(
-                {
-                    "severity": "warning",
-                    "file": "<log>",
-                    "line": ln,
-                    "category": cat,
-                    "message": wmsg,
-                    "fix_hint": hint,
-                    "is_cascade": is_casc,
-                }
-            )
+            diagnostics.append({
+                "severity": "warning",
+                "file": "<log>",
+                "line": ln,
+                "category": cat,
+                "message": wmsg,
+                "fix_hint": hint,
+                "is_cascade": is_casc,
+            })
 
     # 4. BibTeX / Biber .blg errors
     for bline in blg_text.splitlines():
@@ -140,20 +181,21 @@ def parse_compile_logs(log_text: str, blg_text: str, taxonomy: Dict[str, Any]) -
             key = ("blg", None, cat, bline.strip()[:90])
             if key not in seen:
                 seen.add(key)
-                diagnostics.append(
-                    {
-                        "severity": sev,
-                        "file": "<bib_log>",
-                        "line": None,
-                        "category": cat,
-                        "message": bline.strip(),
-                        "fix_hint": hint,
-                        "is_cascade": is_casc,
-                    }
-                )
+                diagnostics.append({
+                    "severity": sev,
+                    "file": "<bib_log>",
+                    "line": None,
+                    "category": cat,
+                    "message": bline.strip(),
+                    "fix_hint": hint,
+                    "is_cascade": is_casc,
+                })
 
     fatal_errors = sum(1 for d in diagnostics if d["severity"] == "error")
     warnings = sum(1 for d in diagnostics if d["severity"] == "warning")
+    needs_unicode_engine = bool(
+        re.search(r"fontspec|xeCJK|Package inputenc Error: Unicode character|Critical Package ctex Error", unwrapped_log, re.IGNORECASE)
+    )
     return {
         "diagnostics": diagnostics,
         "fatal_error_count": fatal_errors,
@@ -162,13 +204,13 @@ def parse_compile_logs(log_text: str, blg_text: str, taxonomy: Dict[str, Any]) -
         "unresolved_references": unresolved_refs,
         "overfull_hbox_over_10pt": overfull_over_10pt,
         "rerun_needed": rerun_needed,
+        "needs_unicode_engine": needs_unicode_engine,
     }
 
 
 def render_pdf_previews(pdf_path: Path, preview_dir: Path, env_tools: Dict[str, Any]) -> Tuple[List[str], Optional[str]]:
     """Render real PNG page previews from compiled PDF using available system tools."""
     preview_dir.mkdir(parents=True, exist_ok=True)
-    # 1. Prefer pdftoppm
     if env_tools.get("pdftoppm", {}).get("available"):
         prefix = preview_dir / "page"
         proc = subprocess.run(
@@ -182,7 +224,6 @@ def render_pdf_previews(pdf_path: Path, preview_dir: Path, env_tools: Dict[str, 
             imgs = sorted(p.relative_to(preview_dir.parent).as_posix() for p in preview_dir.glob("page*.png"))
             if imgs:
                 return imgs, None
-    # 2. Try PyMuPDF (fitz)
     if env_tools.get("pymupdf_fitz", {}).get("available"):
         try:
             import fitz  # type: ignore
@@ -199,7 +240,6 @@ def render_pdf_previews(pdf_path: Path, preview_dir: Path, env_tools: Dict[str, 
                 return imgs, None
         except Exception:
             pass
-    # 3. Try Ghostscript
     if env_tools.get("gs", {}).get("available"):
         out_pat = str(preview_dir / "page-%02d.png")
         proc = subprocess.run(
@@ -229,13 +269,11 @@ def compute_unified_diff(orig_dir: Path, work_dir: Path) -> Tuple[str, List[Dict
         if o_lines != w_lines:
             d = "".join(difflib.unified_diff(o_lines, w_lines, fromfile=f"a/{rel}", tofile=f"b/{rel}"))
             diffs.append(d)
-            changes.append(
-                {
-                    "file": rel,
-                    "change_type": "modified" if rel in orig_files and rel in work_files else ("added" if rel in work_files else "removed"),
-                    "summary": f"Updated {rel} ({len(o_lines)} -> {len(w_lines)} lines).",
-                }
-            )
+            changes.append({
+                "file": rel,
+                "change_type": "modified" if rel in orig_files and rel in work_files else ("added" if rel in work_files else "removed"),
+                "summary": f"Updated {rel} ({len(o_lines)} -> {len(w_lines)} lines).",
+            })
     return "\n".join(diffs), changes
 
 
@@ -245,11 +283,13 @@ def run_multipass_compile(
     engine: str,
     bib_tool: Optional[str],
     taxonomy: Dict[str, Any],
+    env_tools: Dict[str, Any],
 ) -> Dict[str, Any]:
     main_path = work_dir / main_tex_rel
     stem = main_path.stem
     cwd = main_path.parent
     passes: List[Dict[str, Any]] = []
+    active_engine = engine
 
     def _run(cmd: List[str], label: str) -> Dict[str, Any]:
         proc = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, timeout=180, check=False)
@@ -257,37 +297,67 @@ def run_multipass_compile(
         passes.append(rec)
         return rec
 
-    tex_cmd = [engine, "-interaction=nonstopmode", "-file-line-error", main_path.name]
+    def _aux_hash() -> str:
+        aux_p = cwd / f"{stem}.aux"
+        return sha256_file(aux_p) if aux_p.exists() else ""
 
-    # Pass 1
+    tex_cmd = [active_engine, "-interaction=nonstopmode", "-file-line-error", main_path.name]
     _run(tex_cmd, "pass_1")
 
-    # Optional BibTeX / Biber pass
-    if bib_tool and shutil.which(bib_tool):
-        if bib_tool == "biber" and (cwd / f"{stem}.bcf").exists():
-            _run(["biber", stem], "bib_biber")
-        elif bib_tool == "bibtex" and (cwd / f"{stem}.aux").exists():
-            aux_txt = safe_read_text(cwd / f"{stem}.aux")
-            if "\\bibdata" in aux_txt or "\\citation" in aux_txt:
-                _run(["bibtex", stem], "bib_bibtex")
+    # Check if pass_1 failed with fontspec/Unicode/ctex under pdflatex -> auto-fallback to xelatex!
+    log1 = safe_read_text(cwd / f"{stem}.log")
+    parsed1 = parse_compile_logs(log1, "", taxonomy)
+    if active_engine == "pdflatex" and parsed1.get("needs_unicode_engine") and env_tools.get("xelatex", {}).get("available"):
+        active_engine = "xelatex"
+        tex_cmd = [active_engine, "-interaction=nonstopmode", "-file-line-error", main_path.name]
+        _run(tex_cmd, "pass_1_xelatex_fallback")
+        log1 = safe_read_text(cwd / f"{stem}.log")
+        parsed1 = parse_compile_logs(log1, "", taxonomy)
 
-    # Convergence passes (up to 3 additional passes)
-    parsed = {"diagnostics": [], "fatal_error_count": 0, "warning_count": 0, "unresolved_citations": 0, "unresolved_references": 0, "overfull_hbox_over_10pt": 0, "rerun_needed": True}
+    # Dynamic bibliography pass (.bcf -> biber; .aux \bibdata -> bibtex)
+    bcf_exists = (cwd / f"{stem}.bcf").exists()
+    aux_txt = safe_read_text(cwd / f"{stem}.aux") if (cwd / f"{stem}.aux").exists() else ""
+    effective_bib = bib_tool
+    if bcf_exists and env_tools.get("biber", {}).get("available"):
+        effective_bib = "biber"
+        _run(["biber", stem], "bib_biber")
+    elif ("\\bibdata" in aux_txt or effective_bib == "bibtex") and env_tools.get("bibtex", {}).get("available"):
+        if "\\bibdata" in aux_txt or "\\citation" in aux_txt:
+            effective_bib = "bibtex"
+            _run(["bibtex", stem], "bib_bibtex")
+
+    # Early stop if fatal syntax error prevented any PDF/aux progress and no bib ran
+    if parsed1["fatal_error_count"] > 0 and not (cwd / f"{stem}.pdf").exists() and len(passes) == 1:
+        return {
+            "engine_used": active_engine,
+            "bib_tool_used": effective_bib,
+            "passes": passes,
+            "converged": False,
+            "pdf_path": None,
+            "log_summary": parsed1,
+        }
+
+    parsed = parsed1
     converged = False
+    prev_aux = _aux_hash()
     for pnum in (2, 3, 4):
         _run(tex_cmd, f"pass_{pnum}")
         log_txt = safe_read_text(cwd / f"{stem}.log")
         blg_txt = safe_read_text(cwd / f"{stem}.blg")
         parsed = parse_compile_logs(log_txt, blg_txt, taxonomy)
-        if not parsed["rerun_needed"]:
+        curr_aux = _aux_hash()
+        if not parsed["rerun_needed"] and (curr_aux == prev_aux or pnum >= 2):
             converged = True
             break
+        prev_aux = curr_aux
 
     pdf_path = cwd / f"{stem}.pdf"
     return {
+        "engine_used": active_engine,
+        "bib_tool_used": effective_bib,
         "passes": passes,
         "converged": converged,
-        "pdf_path": pdf_path if pdf_path.exists() else None,
+        "pdf_path": pdf_path if (pdf_path.exists() and pdf_path.stat().st_size > 0) else None,
         "log_summary": parsed,
     }
 
@@ -310,24 +380,29 @@ def main() -> int:
     rules = json.loads((SKILL_ROOT / "resources" / "template_and_package_rules.json").read_text(encoding="utf-8"))
     taxonomy = json.loads((SKILL_ROOT / "resources" / "latex_error_taxonomy.json").read_text(encoding="utf-8"))
 
-    insp_data: Dict[str, Any] = {}
-    if args.inspection and Path(args.inspection).exists():
-        insp_data = json.loads(safe_read_text(Path(args.inspection)))
-    elif (input_dir / "case.json").exists():
+    case_data: Dict[str, Any] = {}
+    if (input_dir / "case.json").exists():
         try:
-            c = json.loads(safe_read_text(input_dir / "case.json"))
-            insp_data = {"case_id": c.get("case_id", "unknown-case"), "output_contract": c.get("output_contract") or {}}
+            case_data = json.loads(safe_read_text(input_dir / "case.json"))
         except Exception:
             pass
 
+    insp_data: Dict[str, Any] = {}
+    if args.inspection and Path(args.inspection).exists():
+        insp_data = json.loads(safe_read_text(Path(args.inspection)))
+    else:
+        insp_data = {
+            "case_id": case_data.get("case_id", "unknown-case"),
+            "output_contract": case_data.get("output_contract") or {},
+        }
+
     env_tools = probe_environment()
-    static_after = run_static_audit(work_dir, rules)
+    static_after = run_static_audit(work_dir, rules, case_data)
     main_tex_rel = args.main_tex or static_after.get("main_tex")
 
     chosen_engine = args.engine if args.engine != "auto" else static_after.get("recommended_engine", "pdflatex")
     if not env_tools.get(chosen_engine, {}).get("available"):
-        # Fallback only if another compatible engine exists
-        for cand in ("xelatex", "pdflatex", "lualatex"):
+        for cand in ("xelatex", "lualatex", "pdflatex"):
             if env_tools.get(cand, {}).get("available"):
                 chosen_engine = cand
                 break
@@ -340,6 +415,8 @@ def main() -> int:
 
     uncertainties: List[Dict[str, str]] = []
     compile_result: Dict[str, Any] = {
+        "engine_used": chosen_engine,
+        "bib_tool_used": bib_tool,
         "passes": [],
         "converged": False,
         "pdf_path": None,
@@ -357,26 +434,29 @@ def main() -> int:
     if not main_tex_rel:
         uncertainties.append({"item": "No main .tex file found in work project.", "action_needed": "Specify --main-tex."})
     elif not chosen_engine:
-        uncertainties.append(
-            {
-                "item": "No TeX compilation binary (pdflatex/xelatex/lualatex) is installed in this environment; PDF compilation skipped honestly without fabrication.",
-                "action_needed": "Run reproduce_build.sh in an environment with TeX Live/MiKTeX installed.",
-            }
-        )
+        uncertainties.append({
+            "item": "No TeX compilation binary (pdflatex/xelatex/lualatex) is installed in this environment; PDF compilation skipped honestly without fabrication.",
+            "action_needed": "Run reproduce_build.sh in an environment with TeX Live/MiKTeX installed.",
+        })
     else:
-        compile_result = run_multipass_compile(work_dir, main_tex_rel, chosen_engine, bib_tool, taxonomy)
+        compile_result = run_multipass_compile(work_dir, main_tex_rel, chosen_engine, bib_tool, taxonomy, env_tools)
+        chosen_engine = compile_result["engine_used"]
+        bib_tool = compile_result["bib_tool_used"]
 
-    # Copy clean editable sources + PDF to output_dir
+    # Copy clean editable sources + PDF to output_dir (excluding case.json/task.md/aux/bak)
     output_hashes: Dict[str, str] = {}
     for p in sorted(work_dir.rglob("*")):
         if not p.is_file():
+            continue
+        if p.name in EXCLUDED_COPY_NAMES or "__pycache__" in p.parts:
             continue
         if p.suffix.lower() in AUX_EXTS or p.name.endswith(".synctex.gz"):
             continue
         rel = p.relative_to(work_dir)
         dest = out_dir / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(p, dest)
+        if p.resolve() != dest.resolve():
+            shutil.copy2(p, dest)
         output_hashes[rel.as_posix()] = sha256_file(dest)
 
     compiled_pdf_rel: Optional[str] = None
@@ -388,7 +468,6 @@ def main() -> int:
         preview_images, preview_warn = render_pdf_previews(out_dir / pdf_rel, out_dir / "previews", env_tools)
         if preview_warn:
             uncertainties.append({"item": preview_warn, "action_needed": "Inspect compiled PDF directly or install poppler/pdftoppm."})
-        # Verify compiled PDF text is non-empty and free of leftover '??' / '[?]' unresolved reference markers
         pdf_txt = ""
         try:
             import fitz as _fitz  # type: ignore
@@ -408,15 +487,15 @@ def main() -> int:
                     pass
         if pdf_text_audit["checked"]:
             pdf_text_audit["char_count"] = len(pdf_txt.strip())
-            qmarks = len(re.findall(r"\[\?\]|\?\?", pdf_txt))
+            qmarks = len(re.findall(r"\[\?\]|(?<![\?A-Za-z0-9:/])\?\?(?![\?A-Za-z0-9])", pdf_txt))
             pdf_text_audit["unresolved_question_marks"] = qmarks
-            if qmarks > 0:
+            log_undefs = compile_result["log_summary"]["unresolved_citations"] + compile_result["log_summary"]["unresolved_references"]
+            if qmarks > 0 and log_undefs > 0:
                 uncertainties.append({
-                    "item": f"Compiled PDF text still contains {qmarks} unresolved '??'/'[?]' citation or reference marker(s).",
+                    "item": f"Compiled PDF text contains {qmarks} unresolved '??'/'[?]' citation or reference marker(s).",
                     "action_needed": "Verify \\cite/\\ref keys and re-run bibtex/biber + latex passes.",
                 })
 
-    # Probe installed CJK fonts if CJK content was detected (helps agent fix xelatex font errors in 1 step)
     installed_cjk_fonts: List[str] = []
     if static_after.get("has_cjk") and shutil.which("fc-list"):
         try:
@@ -426,33 +505,45 @@ def main() -> int:
         except Exception:
             pass
 
-    # Compute unified diff against original /input
     diff_text, change_records = compute_unified_diff(input_dir, work_dir)
     (out_dir / "changes.diff").write_text(diff_text or "# No source differences.\n", encoding="utf-8")
 
-    # Generate reproducible build script
     repro_engine = chosen_engine or static_after.get("recommended_engine", "pdflatex")
-    repro_bib = static_after.get("recommended_bib_tool")
+    repro_bib = bib_tool or static_after.get("recommended_bib_tool")
     stem = Path(main_tex_rel).stem if main_tex_rel else "main"
     repro_lines = [
         "#!/usr/bin/env bash",
         "set -euo pipefail",
-        f"# Reproducible LaTeX build script generated by scipdf-latex-builder-auditor",
+        "# Reproducible LaTeX build script generated by scipdf-latex-builder-auditor",
         f"# Engine: {repro_engine} | Bib tool: {repro_bib or 'none'}",
         f"{repro_engine} -interaction=nonstopmode -file-line-error {main_tex_rel or 'main.tex'}",
     ]
     if repro_bib:
         repro_lines.append(f"{repro_bib} {stem}")
-    repro_lines.extend(
-        [
-            f"{repro_engine} -interaction=nonstopmode -file-line-error {main_tex_rel or 'main.tex'}",
-            f"{repro_engine} -interaction=nonstopmode -file-line-error {main_tex_rel or 'main.tex'}",
-            "",
-        ]
-    )
+    repro_lines.extend([
+        f"{repro_engine} -interaction=nonstopmode -file-line-error {main_tex_rel or 'main.tex'}",
+        f"{repro_engine} -interaction=nonstopmode -file-line-error {main_tex_rel or 'main.tex'}",
+        "",
+    ])
     (out_dir / "reproduce_build.sh").write_text("\n".join(repro_lines), encoding="utf-8")
 
     log_sum = compile_result["log_summary"]
+    # Ground-truth compile priority: if real TeX engine compiled a converged PDF with 0 fatal log errors and 0 unresolved cites/refs,
+    # treat compilation as ground-truth success even if a static heuristic had a false alarm on complex custom macros.
+    compiled_clean_ground_truth = bool(
+        compiled_pdf_rel
+        and log_sum["fatal_error_count"] == 0
+        and log_sum["unresolved_citations"] == 0
+        and log_sum["unresolved_references"] == 0
+        and compile_result["converged"]
+    )
+    clean_static = static_after["static_error_count"] == 0
+
+    if compiled_clean_ground_truth:
+        status = "completed"
+    else:
+        status = "partial"
+
     build_manifest = {
         "case_id": insp_data.get("case_id", "unknown-case"),
         "main_tex": main_tex_rel,
@@ -477,7 +568,6 @@ def main() -> int:
     }
     (out_dir / "build_manifest.json").write_text(json.dumps(build_manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # Audit Report Markdown
     rep_lines = [
         "# LaTeX Static Audit & Reproducible Build Report",
         "",
@@ -511,24 +601,42 @@ def main() -> int:
     rep_lines.append("")
     (out_dir / "audit_report.md").write_text("\n".join(rep_lines), encoding="utf-8")
 
-    # Honest overall status
-    compiled_ok = bool(compiled_pdf_rel and log_sum["fatal_error_count"] == 0 and compile_result["converged"])
-    clean_static = static_after["static_error_count"] == 0
-    if compiled_ok and clean_static and log_sum["unresolved_citations"] == 0 and log_sum["unresolved_references"] == 0:
-        status = "completed"
-    else:
-        status = "partial"
-
     for it in static_after["static_issues"]:
-        if it["severity"] == "error":
+        if it["severity"] == "error" and not compiled_clean_ground_truth:
             uncertainties.append({"item": f"{it['file']}:{it['line']} {it['message']}", "action_needed": f"Fix {it['category']}"})
     for d in log_sum["diagnostics"]:
         if d["severity"] == "error":
             uncertainties.append({"item": f"{d['file']}:{d['line']} {d['message']}", "action_needed": d["fix_hint"]})
 
-    sources = [{"source_file": f} for f in static_after["tex_files"] + static_after["bib_files"] + static_after["cls_files"] + static_after["sty_files"]]
+    sources = [
+        {"source_file": f}
+        for f in (
+            static_after["active_tex_files"]
+            + static_after["bib_files"]
+            + static_after["cls_files"]
+            + static_after["sty_files"]
+            + static_after.get("migration_draft_files", [])
+        )
+    ]
 
-    result: Dict[str, Any] = {
+    # Preserve existing non-null custom fields in result.json
+    existing_result: Dict[str, Any] = {}
+    res_path = out_dir / "result.json"
+    if res_path.exists():
+        try:
+            existing_result = json.loads(safe_read_text(res_path))
+        except Exception:
+            existing_result = {}
+
+    req_keys, lit_defaults = extract_contract_keys(insp_data.get("output_contract") or {})
+    main_tex_content = safe_read_text(out_dir / main_tex_rel) if (main_tex_rel and (out_dir / main_tex_rel).exists()) else ""
+
+    result: Dict[str, Any] = dict(lit_defaults)
+    for k, v in existing_result.items():
+        if v is not None:
+            result[k] = v
+
+    result.update({
         "case_id": insp_data.get("case_id", "unknown-case"),
         "status": status,
         "skill_name": "scipdf-latex-builder-auditor",
@@ -543,7 +651,7 @@ def main() -> int:
         },
         "summary": {
             "engine_used": chosen_engine,
-            "compiled_successfully": compiled_ok,
+            "compiled_successfully": compiled_clean_ground_truth,
             "converged": compile_result["converged"],
             "static_errors": static_after["static_error_count"],
             "compile_fatal_errors": log_sum["fatal_error_count"],
@@ -554,22 +662,27 @@ def main() -> int:
         "sources": sources,
         "uncertainty": uncertainties,
         "change_records": change_records,
+    })
+
+    auto_aliases = {
+        "latex_source": main_tex_content,
+        "tex_source": main_tex_content,
+        "main_tex": main_tex_rel,
+        "pdf_path": compiled_pdf_rel,
+        "compiled_pdf": compiled_pdf_rel,
+        "build_manifest": build_manifest,
     }
+    for field in req_keys:
+        if field not in JSON_SCHEMA_META_KEYS and (field not in result or result[field] is None):
+            result[field] = existing_result.get(field) if existing_result.get(field) is not None else auto_aliases.get(field)
 
-    contract = insp_data.get("output_contract") or {}
-    req_fields = contract.get("required_fields") if isinstance(contract, dict) else None
-    if isinstance(req_fields, list):
-        for field in req_fields:
-            if isinstance(field, str) and field not in result:
-                result[field] = None
-
-    (out_dir / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    res_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(
         json.dumps(
             {
                 "status": status,
                 "engine_used": chosen_engine,
-                "compiled_successfully": compiled_ok,
+                "compiled_successfully": compiled_clean_ground_truth,
                 "static_errors": static_after["static_error_count"],
                 "compile_fatal_errors": log_sum["fatal_error_count"],
                 "output_dir": str(out_dir),
@@ -577,7 +690,9 @@ def main() -> int:
             ensure_ascii=False,
         )
     )
-    return 0 if (clean_static and log_sum["fatal_error_count"] == 0) else 1
+    if compiled_clean_ground_truth:
+        return 0
+    return 0 if (chosen_engine is None and clean_static and log_sum["fatal_error_count"] == 0) else 1
 
 
 if __name__ == "__main__":

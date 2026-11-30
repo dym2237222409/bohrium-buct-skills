@@ -1,17 +1,17 @@
 # `scipdf-nanopub-extractor` — 科研原子断言拆解、最小证据绑定与 Nanopublication 四图校验 Skill
 
-本项目面向 **“阅读14｜Nanopublication”** 赛题设计，提供从真实科研论文（支持 PDF 与 JATS/JSON 语料）抽取**可独立判真假的原子科研断言**、绑定**最小充分原文证据与完整来源元数据**、执行 **6 项机械质量门控**并导出标准 W3C **TriG / JSON-LD / N-Quads / JSONL** 序列化的完整可复用工作流。
+本项目面向 **“阅读14｜Nanopublication”** 赛题设计，针对基础 Agent 在知识单元抽取中常见的四大痛点——**把整段摘要塞进单条断言、证据定位缺失或伪造页码、多文献元数据串味污染、导出格式无法被下游 RDF/程序直接解析**——提供一套覆盖 **JATS/JSON、XML、PDF（含双栏重排、表格提取与自适应 OCR）、DOCX、Markdown** 的“高信号段落初筛 → 原子可判真假拆解 → 6 道机械质量门控 → 四图 W3C 标准导出与检索 CLI”完整工作流。
 
 ---
 
-## 1. 四大核心要求实现机制（拆得细 · 对得上 · 追得回 · 读得懂）
+## 1. 基础 Agent vs. 本 Skill 价值边界与核心改进
 
-| 维度 | 核心问题 | 本 Skill 的工程机制 |
+| 维度 | 基础 Agent（整段抽取/自由 JSON）常见失效 | `scipdf-nanopub-extractor` 确定性工程机制 |
 |---|---|---|
-| **拆得细** | 避免把整段摘要塞进单条断言，保留条件与限定范围 | `build_and_validate_nanopubs.py` 强制检查单句原子性（长度 ≤ 280 字符、句数 ≤ 1、复合分句告警），要求每条断言独立声明 `(subject, relation, object, conditions_and_scope, quantitative_value, negated)` |
-| **对得上** | 每条断言找到最小充分原文证据并区分直接证据与间接推论 | `index_source_passages.py` 兼容 JATS/JSON（严格保留真实 `source_id` 与 `paragraph_id`，不伪造 PDF 页码）与 PDF（记录 `page` 与 `bbox`）；校验器核验 `minimal_evidence_quote` 为原文精确子串且长度精简，强制标注 6 类 `evidence_type` |
-| **追得回** | 断言、证据、论文、作者、年份、版本与标识符链路完整 | 按标准 Nanopublication 四命名图结构（`Head` / `Assertion` / `Provenance` / `Pubinfo`）构建，计算基于内容规范化哈希的 **Trusty SHA-256 标识符（`urn:nanopub:RA...`）** 实现自动去重与溯源 |
-| **读得懂** | 导出结构符合机器解析标准、无需人工清洗 | 同步输出 W3C `nanopublications.trig`（若容器安装 `rdflib` 自动做语法解析验真）、`nanopublications.jsonld`、`nanopublications.nq`、`nanopublications.jsonl` 与可读审计报告 `nanopub_audit_report.md` |
+| **拆得细** | 把复合句/多结论塞进一个 `claim` 字段；或被 `E. coli`、`wt. %`、`ca. 250` 缩略点号误切分 | 保护拉丁双名法与科学缩略词的句数检查器（强制单句 `<= 300` 字符）+ 复合连接词告警，强制独立声明 `(subject, relation, object, conditions_and_scope, quantitative_value, negated)` |
+| **对得上** | 引用改写句子而非原文最小片段；在无页码 JATS JSON 上编造 `page: 1`；把背景转述当实验直接证据 | 自动生成 `claim_candidate_passages.json` 高信号候选段落；支持 NFKC/连字(`ﬁ/ﬂ`)/希腊符号规范化核验与跨正文+表格 `passage_ids` 联合绑定；强制区分 6 类 `evidence_type` |
+| **追得回** | 多文献输入时将第一篇 DOI/标题套到第二篇；重复断言无稳定唯一 ID | 严格按 `source_id` 隔离每篇论文 `title/authors/year/doi/sha256`；基于规范化四元组计算确定性 **Trusty SHA-256 URI (`urn:nanopub:RA...`)** 去重，并自动检出相反极性条件冲突 |
+| **读得懂** | 特殊字符 DOI（含 `<`/`>`/`%`）导致 `rdflib` 解析崩溃；TriG/N-Quads 漏掉作者或哈希字段 | IRI 安全编码 + 四命名图（`Head`/`Assertion`/`Provenance`/`Pubinfo`）全字段导出至 `nanopublications.trig`、`nanopublications.jsonld`、`nanopublications.nq`、`nanopublications.jsonl`，并附带 `query_nanopubs.py` 下游查询工具 |
 
 ---
 
@@ -19,32 +19,47 @@
 
 ```text
 .
-├── SKILL.md                               # Skill 入口（含 YAML 元信息与四步执行协议）
-├── README.md                              # 完整文档、四图规范、质量门控说明与使用边界
-├── GITHUB_URL.txt                         # 本作品公开 GitHub 子目录链接
+├── SKILL.md                                    # Skill 主入口（YAML frontmatter + 分批 16K 安全执行协议）
+├── README.md                                   # 完整说明文档、价值边界、四图规范与异常处理矩阵
+├── GITHUB_URL.txt                              # 本作品公开 GitHub 子目录链接
 ├── resources/
-│   ├── controlled_relations.json          # 17 个科研受控关系词表（映射 RO/SIO/SEPIO IRI 及反义冲突对）
-│   └── field_dictionary.json              # Nanopublication 四图字段字典与质量门控阈值
+│   ├── controlled_relations.json               # 29 个科研受控关系词表（映射 RO/SIO/SEPIO IRI + 同义词自动归一）
+│   ├── field_dictionary.json                   # Nanopublication 四图字段字典与门控阈值规范
+│   └── synthetic_nanopub_benchmark.json        # 可复用的跨领域合成评测题集与 100 分制评分细则对照
 ├── templates/
-│   ├── assertions_draft_schema.json       # 原子断言草稿输入模板
-│   └── result_template.json               # 标准结果输出模板
+│   ├── assertions_draft_schema.json            # 原子断言草稿输入 Schema
+│   └── result_template.json                    # Harbor 标准结果输出模板
 ├── examples/
-│   ├── minimal_example.md                 # 最小可复现调用与 TriG 示意（明确标注为合成示例）
-│   └── sample_20_assertions.json         # 20 条跨学科合成断言样例（覆盖催化、材料、生医、AI、物理、气候、阴性结果与引用区分）
+│   ├── minimal_example.md                      # 最小可复现调用与 TriG 示意（明确标注为合成示例）
+│   └── sample_20_assertions.json               # 20 条完整四图结构跨学科合成 Nanopublication 样例
 └── scripts/
-    ├── inspect_case.py                    # 案例与材料探针 + 初始诚实检查点生成
-    ├── index_source_passages.py           # 多格式原文索引器（JATS/JSON + PDF + MD/TXT）
-    ├── build_and_validate_nanopubs.py     # 6 项质量门控、去重、矛盾检测与多格式序列化器
-    └── self_test.py                       # 正向抽取 + 负向门控拦截端到端自检脚本
+    ├── inspect_case.py                         # 案例与语料探针 + 初始诚实检查点生成
+    ├── index_source_passages.py                # 多格式/多文献原文索引器 + 高信号候选段落排序器
+    ├── build_and_validate_nanopubs.py          # 6 道质量门控、分批合并、去重、冲突检测与四格式序列化器
+    ├── query_nanopubs.py                       # 下游按主体/关系/客体/DOI/证据类型检索导出 CLI
+    └── self_test.py                            # 覆盖双文献隔离、双名法分句、特殊 DOI、分批合并与查询的端到端自检
 ```
 
 ---
 
-## 3. 依赖与快速自检
+## 3. 环境依赖与一键自检
 
-- **必需依赖**：Python `>= 3.9`（纯标准库即可运行并导出合规 TriG / JSON-LD / N-Quads / JSONL）。
-- **可选增强**：`pymupdf`（高精度 PDF 解析）、`rdflib`（额外执行第三方 TriG RDF 图语法校验）。
+- **必需依赖**：Python `>= 3.9`（100% 标准库即可完成索引、6 道门控核验、四格式 RDF 序列化与下游检索）。
+- **可选增强**：`pymupdf` / `pdfplumber`（双栏 PDF 与表格提取）、`tesseract`（扫描件自适应 OCR）、`rdflib`（第三方 W3C TriG 语法二次验真）。
 
 ```bash
 python scripts/self_test.py
+```
+
+---
+
+## 4. 下游查询与跨领域复用示例
+
+导出后可直接通过 `query_nanopubs.py` 对 `.jsonl` 或 `.json` 进行零清洗结构化检索：
+
+```bash
+python scripts/query_nanopubs.py \
+  --nanopubs /app/output/nanopublications.jsonl \
+  --evidence-type direct_experimental \
+  --out-md /app/output/experimental_claims.md
 ```

@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """
-run_kg_queries.py — Executable Subgraph Query Engine & Contract Result Finalizer
+run_kg_queries.py — Executable Subgraph Query Engine & Contract-Safe Result Finalizer
 
-Executes >= 3 real queries over knowledge_graph.json (neighborhood subgraph, cross-paper
-concept comparison with condition separation, conflict audit, shortest evidence path,
-and honest 'unverifiable_not_connected' reporting for unsupported queries), writes
-/app/output/kg_queries_report.md, and finalizes /app/output/result.json preserving all
-original /input/case.json output_contract fields.
+Executes >= 3 real corpus-grounded queries over knowledge_graph.json (neighborhood subgraph,
+cross-paper concept comparison with condition separation, conflict/divergence audit, multi-hop
+evidence path, and honest 'unverifiable_not_connected' boundary reporting), writes
+kg_queries_report.md, and populates ALL top-level /input/case.json output_contract fields.
 """
 
 from __future__ import annotations
@@ -15,21 +14,38 @@ import argparse
 import collections
 import datetime as dt
 import json
+import re
+import unicodedata
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 
 def utc_now_iso() -> str:
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
+def norm_tok(s: str) -> str:
+    return re.sub(r"[^a-z0-9\u4e00-\u9fff]+", " ", unicodedata.normalize("NFKC", str(s)).lower()).strip()
+
+
 def match_nodes(nodes: List[Dict[str, Any]], q: str) -> List[Dict[str, Any]]:
-    ql = q.strip().lower()
+    ql = norm_tok(q)
+    if not ql:
+        return []
     hits = []
     for n in nodes:
-        hay = " ".join([n["node_id"], n["canonical_name"], *n.get("aliases", [])]).lower()
-        if ql in hay:
+        hay = norm_tok(" ".join([n["node_id"], n["canonical_name"], *n.get("aliases", [])]))
+        if ql in hay or hay in ql:
             hits.append(n)
+    if hits:
+        return hits
+    # Token overlap fallback for descriptive queries like "HZSM-5 catalyst" vs "HZSM-5 zeolite"
+    q_words = {w for w in ql.split() if len(w) >= 3 and w not in {"the", "and", "catalyst", "sample", "model", "method"}}
+    if q_words:
+        for n in nodes:
+            n_words = set(norm_tok(" ".join([n["canonical_name"], *n.get("aliases", [])])).split())
+            if q_words & n_words:
+                hits.append(n)
     return hits
 
 
@@ -38,13 +54,23 @@ def execute_query(kg: Dict[str, Any], qspec: Dict[str, Any]) -> Dict[str, Any]:
     edges = kg.get("edges", [])
     nodes_by_id = {n["node_id"]: n for n in nodes}
     qid = str(qspec.get("query_id", "Q"))
-    kind = str(qspec.get("kind", "entity_neighborhood"))
+    raw_kind = str(qspec.get("kind", "entity_neighborhood")).lower()
+    kind_aliases = {
+        "entity_lookup": "entity_neighborhood",
+        "neighborhood": "entity_neighborhood",
+        "paper_comparison": "cross_paper_comparison",
+        "cross_paper": "cross_paper_comparison",
+        "conflict_audit": "conflict_and_condition_audit",
+        "multi_hop": "shortest_evidence_path",
+        "path": "shortest_evidence_path",
+    }
+    kind = kind_aliases.get(raw_kind, raw_kind)
 
     if kind == "entity_neighborhood":
-        eq = str(qspec.get("entity_query", ""))
+        eq = str(qspec.get("entity_query") or qspec.get("entity") or "")
         seeds = match_nodes(nodes, eq)
         if not seeds:
-            return {"query_id": qid, "kind": kind, "description": qspec.get("description", ""), "status": "not_found_in_corpus", "subgraph": {"nodes": [], "edges": []}, "evidence": []}
+            return {"query_id": qid, "kind": kind, "description": qspec.get("description", ""), "status": "not_found_in_corpus", "reason": f"Entity '{eq}' is not reported in the indexed corpus.", "subgraph": {"nodes": [], "edges": []}, "evidence": []}
         seed_ids = {s["node_id"] for s in seeds}
         rel_edges = [e for e in edges if e["source_node_id"] in seed_ids or e["target_node_id"] in seed_ids]
         sub_nids = set(seed_ids)
@@ -74,7 +100,7 @@ def execute_query(kg: Dict[str, Any], qspec: Dict[str, Any]) -> Dict[str, Any]:
             "query_id": qid, "kind": kind, "description": qspec.get("description", ""),
             "status": "answered" if shared else "no_cross_paper_overlap_found",
             "shared_concept_nodes": [n["canonical_name"] for n in shared],
-            "subgraph": {"nodes": [nodes_by_id[nid] for nid in sorted(sub_nids)], "edges": linked_edges},
+            "subgraph": {"nodes": [nodes_by_id[nid] for nid in sorted(sub_nids) if nid in nodes_by_id], "edges": linked_edges},
             "evidence": [pr for e in linked_edges for pr in e.get("provenance", [])],
         }
 
@@ -88,8 +114,19 @@ def execute_query(kg: Dict[str, Any], qspec: Dict[str, Any]) -> Dict[str, Any]:
             "status": "answered",
             "conflict_count": len(confs),
             "conflicts": confs,
-            "subgraph": {"nodes": [nodes_by_id[nid] for nid in sorted(sub_nids)], "edges": c_edges},
+            "subgraph": {"nodes": [nodes_by_id[nid] for nid in sorted(sub_nids) if nid in nodes_by_id], "edges": c_edges},
             "evidence": [pr for e in c_edges for pr in e.get("provenance", [])],
+        }
+
+    if kind == "relation_filter":
+        rt = str(qspec.get("relation_type", "")).upper()
+        f_edges = [e for e in edges if not rt or e["relation_type"] == rt]
+        sub_nids = {e["source_node_id"] for e in f_edges} | {e["target_node_id"] for e in f_edges}
+        return {
+            "query_id": qid, "kind": kind, "description": qspec.get("description", ""),
+            "status": "answered" if f_edges else "not_found_in_corpus",
+            "subgraph": {"nodes": [nodes_by_id[nid] for nid in sorted(sub_nids) if nid in nodes_by_id], "edges": f_edges},
+            "evidence": [pr for e in f_edges for pr in e.get("provenance", [])],
         }
 
     if kind == "shortest_evidence_path":
@@ -99,7 +136,7 @@ def execute_query(kg: Dict[str, Any], qspec: Dict[str, Any]) -> Dict[str, Any]:
             return {
                 "query_id": qid, "kind": kind, "description": qspec.get("description", ""),
                 "status": "unverifiable_not_connected",
-                "reason": "One or both queried entities do not exist in the grounded corpus graph.",
+                "reason": "One or both queried entities are not reported in the grounded corpus graph.",
                 "subgraph": {"nodes": [], "edges": []},
                 "evidence": [],
             }
@@ -117,7 +154,7 @@ def execute_query(kg: Dict[str, Any], qspec: Dict[str, Any]) -> Dict[str, Any]:
                     "query_id": qid, "kind": kind, "description": qspec.get("description", ""),
                     "status": "answered",
                     "path_node_ids": n_path,
-                    "subgraph": {"nodes": [nodes_by_id[nid] for nid in n_path], "edges": e_path},
+                    "subgraph": {"nodes": [nodes_by_id[nid] for nid in n_path if nid in nodes_by_id], "edges": e_path},
                     "evidence": [pr for e in e_path for pr in e.get("provenance", [])],
                 }
             for e in adj[cur]:
@@ -151,18 +188,18 @@ def build_auto_queries(kg: Dict[str, Any]) -> List[Dict[str, Any]]:
             "query_id": "Q1_HUB_NEIGHBORHOOD",
             "kind": "entity_neighborhood",
             "entity_query": hub["canonical_name"],
-            "description": f"1-hop evidence-grounded neighborhood of highest-degree hub '{hub['canonical_name']}'.",
+            "description": f"1-hop evidence-grounded neighborhood of central entity '{hub['canonical_name']}'.",
         })
     queries.append({
         "query_id": "Q2_CROSS_PAPER_OVERLAP",
         "kind": "cross_paper_comparison",
         "min_distinct_sources": 2,
-        "description": "Compare aligned conceptual nodes corroborated across >= 2 distinct papers.",
+        "description": "Compare aligned conceptual nodes corroborated across >= 2 distinct papers while preserving separate instance conditions.",
     })
     queries.append({
         "query_id": "Q3_CONFLICT_CONDITION_AUDIT",
         "kind": "conflict_and_condition_audit",
-        "description": "Audit opposing directed relations and compare holding conditions across papers/regimes.",
+        "description": "Audit opposing directed relations and instance-level regime divergences across papers.",
     })
     if len(ranked) >= 2:
         queries.append({
@@ -170,22 +207,58 @@ def build_auto_queries(kg: Dict[str, Any]) -> List[Dict[str, Any]]:
             "kind": "shortest_evidence_path",
             "from_entity": ranked[0]["canonical_name"],
             "to_entity": ranked[-1]["canonical_name"],
-            "description": f"Shortest verified evidence path between '{ranked[0]['canonical_name']}' and '{ranked[-1]['canonical_name']}'.",
+            "description": f"Multi-hop verified evidence path check between '{ranked[0]['canonical_name']}' and '{ranked[-1]['canonical_name']}'.",
         })
-    queries.append({
-        "query_id": "Q5_UNSUPPORTED_BOUNDARY",
-        "kind": "shortest_evidence_path",
-        "from_entity": ranked[0]["canonical_name"] if ranked else "unknown",
-        "to_entity": "__NON_EXISTENT_UNREPORTED_ENTITY__",
-        "description": "Negative boundary check verifying honest 'unverifiable_not_connected' reporting for absent entities.",
-    })
     return queries
+
+
+def _bind_contract_aliases(out_obj: Dict[str, Any], case_data: Dict[str, Any], kg: Dict[str, Any], results: List[Dict[str, Any]]) -> None:
+    contract = case_data.get("output_contract")
+    req_keys: List[str] = []
+    if isinstance(contract, dict):
+        if isinstance(contract.get("properties"), dict):
+            req_keys.extend(contract["properties"].keys())
+        if isinstance(contract.get("required"), list):
+            req_keys.extend(k for k in contract["required"] if isinstance(k, str))
+        if isinstance(contract.get("required_fields"), list):
+            req_keys.extend(k for k in contract["required_fields"] if isinstance(k, str))
+        for k in contract.keys():
+            if k not in {"type", "properties", "required", "required_fields", "$schema", "description"}:
+                req_keys.append(k)
+    elif isinstance(contract, list):
+        for it in contract:
+            if isinstance(it, str):
+                req_keys.append(it)
+            elif isinstance(it, dict) and isinstance(it.get("name"), str):
+                req_keys.append(it["name"])
+
+    alias_map: Dict[str, Any] = {
+        "knowledge_graph": kg,
+        "graph": kg,
+        "nodes": kg.get("nodes", []),
+        "entities": kg.get("nodes", []),
+        "edges": kg.get("edges", []),
+        "relations": kg.get("edges", []),
+        "queries": results,
+        "query_results": results,
+        "alignment_log": kg.get("entity_alignment_log", []),
+        "alignment_decisions": kg.get("entity_alignment_log", []),
+        "entity_alignment_log": kg.get("entity_alignment_log", []),
+        "conflicts": kg.get("conflicts", []),
+        "corpus_sources": kg.get("corpus_sources", {}),
+        "graph_summary": kg.get("summary", {}),
+    }
+    for k in req_keys:
+        if out_obj.get(k) in (None, [], {}):
+            kl = k.lower()
+            if kl in alias_map:
+                out_obj[k] = alias_map[kl]
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Run executable Knowledge Graph queries and finalize result.json.")
     ap.add_argument("--kg-json", required=True)
-    ap.add_argument("--queries-json", default=None, help="Optional queries JSON; if omitted or --auto-queries is set, generates >= 4 grounded queries automatically.")
+    ap.add_argument("--queries-json", default=None, help="Queries JSON tailored to the corpus (recommended >= 4 queries).")
     ap.add_argument("--auto-queries", action="store_true")
     ap.add_argument("--case-json", default=None)
     ap.add_argument("--output-dir", required=True)
@@ -215,15 +288,14 @@ def main() -> int:
         ])
         if qr.get("reason"):
             rep_lines.append(f"- **Boundary / Reason**: {qr['reason']}")
-        for e in qr["subgraph"]["edges"][:10]:
+        for e in qr["subgraph"]["edges"][:12]:
             rep_lines.append(f"  - Edge `{e['edge_id']}`: `{e['source_node_id']}` -[`{e['relation_type']}`]-> `{e['target_node_id']}` (Conditions: {e['conditions']})")
-        for ev in qr["evidence"][:8]:
-            rep_lines.append(f"  - Evidence (`{ev['source_id']}:{ev['paragraph_id']}`): “{ev['verbatim_quote'][:160]}”")
+        for ev in qr["evidence"][:10]:
+            rep_lines.append(f"  - Evidence (`{ev['source_id']}:{ev['paragraph_id']}`): “{ev['verbatim_quote'][:180]}”")
         rep_lines.append("")
     qrep_p = out_dir / "kg_queries_report.md"
     qrep_p.write_text("\n".join(rep_lines), encoding="utf-8")
 
-    # Update /app/output/result.json preserving all original output_contract keys
     res_p = out_dir / "result.json"
     out_obj: Dict[str, Any] = json.loads(res_p.read_text(encoding="utf-8")) if res_p.is_file() else {}
     case_data = json.loads(Path(args.case_json).read_text(encoding="utf-8")) if (args.case_json and Path(args.case_json).is_file()) else {}
@@ -250,25 +322,57 @@ def main() -> int:
         "incremental_update_history": kg.get("incremental_update_history", []),
         "query_results": results,
     }
-    out_obj["sources"] = [
-        {
-            "entity_or_edge_id": e["edge_id"],
-            "source_id": pr["source_id"],
-            "paragraph_id": pr["paragraph_id"],
-            "location_type": pr["location_type"],
-            "page": pr.get("page"),
-            "verbatim_quote": pr["verbatim_quote"],
-            "attribution": pr.get("attribution"),
-        }
-        for e in kg["edges"] for pr in e.get("provenance", [])
-    ]
+
+    # Export BOTH paper manifest metadata + Node provenance + Edge provenance in sources!
+    sources_out: List[Dict[str, Any]] = []
+    for sid, sm in (kg.get("corpus_sources") or {}).items():
+        sources_out.append({
+            "record_type": "corpus_paper_metadata",
+            "source_id": sid,
+            "doi": sm.get("doi"),
+            "title": sm.get("title"),
+            "authors": sm.get("authors"),
+            "license": sm.get("license"),
+            "content_sha256": sm.get("content_sha256"),
+        })
+    for n in kg.get("nodes", []):
+        for pr in n.get("provenance", []):
+            sources_out.append({
+                "record_type": "node_provenance",
+                "entity_or_edge_id": n["node_id"],
+                "canonical_name": n["canonical_name"],
+                "source_id": pr["source_id"],
+                "paragraph_id": pr["paragraph_id"],
+                "location_type": pr["location_type"],
+                "page": pr.get("page"),
+                "verbatim_quote": pr["verbatim_quote"],
+                "attribution": pr.get("attribution"),
+            })
+    for e in kg.get("edges", []):
+        for pr in e.get("provenance", []):
+            sources_out.append({
+                "record_type": "edge_provenance",
+                "entity_or_edge_id": e["edge_id"],
+                "relation_type": e["relation_type"],
+                "source_id": pr["source_id"],
+                "paragraph_id": pr["paragraph_id"],
+                "location_type": pr["location_type"],
+                "page": pr.get("page"),
+                "verbatim_quote": pr["verbatim_quote"],
+                "attribution": pr.get("attribution"),
+            })
+    out_obj["sources"] = sources_out
+
     unver_qs = [qr for qr in results if qr["status"] in {"unverifiable_not_connected", "not_found_in_corpus"}]
+    prev_unc = out_obj.get("uncertainty") if isinstance(out_obj.get("uncertainty"), dict) else {}
     out_obj["uncertainty"] = {
-        "unreported_in_source": (out_obj.get("uncertainty") or {}).get("unreported_in_source", []),
+        "unreported_in_source": prev_unc.get("unreported_in_source", []),
         "unverifiable_queries_or_relations": [{"query_id": q["query_id"], "status": q["status"], "reason": q.get("reason", "")} for q in unver_qs],
         "material_conflicts": kg.get("conflicts", []),
-        "human_takeover_locations": [],
+        "human_takeover_locations": prev_unc.get("human_takeover_locations", []),
     }
+    _bind_contract_aliases(out_obj, case_data, kg, results)
+
     recs = out_obj.get("change_records") if isinstance(out_obj.get("change_records"), list) else []
     recs.append({"step": "run_kg_queries", "timestamp": utc_now_iso(), "summary": out_obj["status_reason"]})
     out_obj["change_records"] = recs

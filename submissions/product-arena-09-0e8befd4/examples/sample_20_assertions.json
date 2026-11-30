@@ -1,266 +1,867 @@
 {
   "_synthetic_example": true,
+  "notice": "SYNTHETIC EXAMPLES ONLY - NOT FORMAL BENCHMARK ANSWERS",
   "count": 20,
-  "assertions": [
+  "nanopublications": [
     {
       "_synthetic_example": true,
-      "assertion_id": "EX01",
-      "domain": "catalysis",
-      "subject": "HZSM-5 microchannel reactor",
-      "relation": "increases",
-      "object": "olefin selectivity",
-      "conditions_and_scope": "260 C, 12.5 mL/min, Si/Al=40",
-      "quantitative_value": "+17.9 percentage points vs packed bed",
-      "negated": false,
-      "evidence_type": "direct_experimental",
-      "claim_text": "HZSM-5 microchannel reactor increases olefin selectivity by 17.9 percentage points over packed bed at 260 C."
+      "nanopub_uri": "urn:nanopub:RAxA3tKw6xck_difpcZhek5MKnLFoZRU7w",
+      "trusty_id": "RAxA3tKw6xck_difpcZhek5MKnLFoZRU7w",
+      "content_sha256": "c40ded2b0eb1724fdd89fa5c6617a4e4c2a72c5a19454ef024ff0209e46c086c",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RAxA3tKw6xck_difpcZhek5MKnLFoZRU7w",
+        "assertion_graph_uri": "urn:nanopub:RAxA3tKw6xck_difpcZhek5MKnLFoZRU7w#assertion",
+        "provenance_graph_uri": "urn:nanopub:RAxA3tKw6xck_difpcZhek5MKnLFoZRU7w#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RAxA3tKw6xck_difpcZhek5MKnLFoZRU7w#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX01",
+        "domain": "catalysis",
+        "subject": "HZSM-5 microchannel reactor",
+        "relation": "increases",
+        "object": "olefin selectivity",
+        "conditions_and_scope": "260 C, 12.5 mL/min, Si/Al=40",
+        "quantitative_value": "+17.9 percentage points vs packed bed",
+        "negated": false,
+        "claim_text": "HZSM-5 microchannel reactor increases olefin selectivity by 17.9 percentage points over packed bed at 260 C."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_01",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_01,paragraph_id=sec3-p1",
+        "minimal_evidence_quote": "HZSM-5 microchannel reactor increases olefin selectivity by 17.9 percentage points over packed bed at 260 C.",
+        "evidence_type": "direct_experimental",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "catalysis"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 01 (catalysis)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.01",
+        "source_sha256": "c40ded2b0eb1724fdd89fa5c6617a4e4c2a72c5a19454ef024ff0209e46c086c",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX02",
-      "domain": "catalysis",
-      "subject": "reaction temperature above 300 C",
-      "relation": "causes",
-      "object": "rapid coke deposition on HZSM-5",
-      "conditions_and_scope": "time-on-stream > 48 h",
-      "quantitative_value": "not_reported",
-      "negated": false,
-      "evidence_type": "direct_experimental",
-      "claim_text": "Reaction temperature above 300 C causes rapid coke deposition on HZSM-5 beyond 48 h."
+      "nanopub_uri": "urn:nanopub:RAQwJpIOg6lkTCB54zrXcQ8oXQQEnwnB16",
+      "trusty_id": "RAQwJpIOg6lkTCB54zrXcQ8oXQQEnwnB16",
+      "content_sha256": "43026920e83a9644c2079e33ad7710f285d04049f09c1d7a85e241ed248d0852",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RAQwJpIOg6lkTCB54zrXcQ8oXQQEnwnB16",
+        "assertion_graph_uri": "urn:nanopub:RAQwJpIOg6lkTCB54zrXcQ8oXQQEnwnB16#assertion",
+        "provenance_graph_uri": "urn:nanopub:RAQwJpIOg6lkTCB54zrXcQ8oXQQEnwnB16#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RAQwJpIOg6lkTCB54zrXcQ8oXQQEnwnB16#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX02",
+        "domain": "catalysis",
+        "subject": "reaction temperature above 300 C",
+        "relation": "causes",
+        "object": "rapid coke deposition on HZSM-5",
+        "conditions_and_scope": "time-on-stream > 48 h",
+        "quantitative_value": "not_reported",
+        "negated": false,
+        "claim_text": "Reaction temperature above 300 C causes rapid coke deposition on HZSM-5 beyond 48 h."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_02",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_02,paragraph_id=sec3-p2",
+        "minimal_evidence_quote": "Reaction temperature above 300 C causes rapid coke deposition on HZSM-5 beyond 48 h.",
+        "evidence_type": "direct_experimental",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "catalysis"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 02 (catalysis)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.02",
+        "source_sha256": "43026920e83a9644c2079e33ad7710f285d04049f09c1d7a85e241ed248d0852",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX03",
-      "domain": "catalysis",
-      "subject": "feed pressure variation (1-3 atm)",
-      "relation": "no_significant_effect_on",
-      "object": "initial turnover frequency",
-      "conditions_and_scope": "260 C, p = 0.42",
-      "quantitative_value": "p = 0.42",
-      "negated": false,
-      "evidence_type": "direct_experimental",
-      "claim_text": "Feed pressure variation between 1 and 3 atm has no significant effect on initial turnover frequency (p = 0.42)."
+      "nanopub_uri": "urn:nanopub:RAnOrlgP2hOZn0aDWr-IeQvBf1bDwHu7EN",
+      "trusty_id": "RAnOrlgP2hOZn0aDWr-IeQvBf1bDwHu7EN",
+      "content_sha256": "9ceae580fda13999f46835abf88790bc17f56c3c07bbb10d8aea5e8c589fc247",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RAnOrlgP2hOZn0aDWr-IeQvBf1bDwHu7EN",
+        "assertion_graph_uri": "urn:nanopub:RAnOrlgP2hOZn0aDWr-IeQvBf1bDwHu7EN#assertion",
+        "provenance_graph_uri": "urn:nanopub:RAnOrlgP2hOZn0aDWr-IeQvBf1bDwHu7EN#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RAnOrlgP2hOZn0aDWr-IeQvBf1bDwHu7EN#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX03",
+        "domain": "catalysis",
+        "subject": "feed pressure variation (1-3 atm)",
+        "relation": "no_significant_effect_on",
+        "object": "initial turnover frequency",
+        "conditions_and_scope": "260 C, p = 0.42",
+        "quantitative_value": "p = 0.42",
+        "negated": false,
+        "claim_text": "Feed pressure variation between 1 and 3 atm has no significant effect on initial turnover frequency (p = 0.42)."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_03",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_03,paragraph_id=sec3-p3",
+        "minimal_evidence_quote": "Feed pressure variation between 1 and 3 atm has no significant effect on initial turnover frequency (p = 0.42).",
+        "evidence_type": "direct_experimental",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "catalysis"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 03 (catalysis)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.03",
+        "source_sha256": "9ceae580fda13999f46835abf88790bc17f56c3c07bbb10d8aea5e8c589fc247",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX04",
-      "domain": "materials",
-      "subject": "nitrogen doping at 2.4 at%",
-      "relation": "decreases",
-      "object": "oxygen evolution overpotential",
-      "conditions_and_scope": "1 M KOH, 10 mA/cm^2",
-      "quantitative_value": "-48 mV",
-      "negated": false,
-      "evidence_type": "direct_experimental",
-      "claim_text": "Nitrogen doping at 2.4 at% decreases oxygen evolution overpotential by 48 mV at 10 mA/cm^2 in 1 M KOH."
+      "nanopub_uri": "urn:nanopub:RAn-dVZXbqTcTvoVkfa55VHoVqIjV4Lxai",
+      "trusty_id": "RAn-dVZXbqTcTvoVkfa55VHoVqIjV4Lxai",
+      "content_sha256": "9fe7556576ea4dc4efa1591f6b9e551e856a2235782f16a21e8d4f6804c4d619",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RAn-dVZXbqTcTvoVkfa55VHoVqIjV4Lxai",
+        "assertion_graph_uri": "urn:nanopub:RAn-dVZXbqTcTvoVkfa55VHoVqIjV4Lxai#assertion",
+        "provenance_graph_uri": "urn:nanopub:RAn-dVZXbqTcTvoVkfa55VHoVqIjV4Lxai#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RAn-dVZXbqTcTvoVkfa55VHoVqIjV4Lxai#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX04",
+        "domain": "materials",
+        "subject": "nitrogen doping at 2.4 at%",
+        "relation": "decreases",
+        "object": "oxygen evolution overpotential",
+        "conditions_and_scope": "1 M KOH, 10 mA/cm^2",
+        "quantitative_value": "-48 mV",
+        "negated": false,
+        "claim_text": "Nitrogen doping at 2.4 at% decreases oxygen evolution overpotential by 48 mV at 10 mA/cm^2 in 1 M KOH."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_04",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_04,paragraph_id=sec3-p4",
+        "minimal_evidence_quote": "Nitrogen doping at 2.4 at% decreases oxygen evolution overpotential by 48 mV at 10 mA/cm^2 in 1 M KOH.",
+        "evidence_type": "direct_experimental",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "materials"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 04 (materials)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.04",
+        "source_sha256": "9fe7556576ea4dc4efa1591f6b9e551e856a2235782f16a21e8d4f6804c4d619",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX05",
-      "domain": "materials",
-      "subject": "amorphous carbon coating",
-      "relation": "prevents",
-      "object": "cathode lattice cracking during cycling",
-      "conditions_and_scope": "500 cycles at 1C",
-      "quantitative_value": "0 cracks observed in SEM",
-      "negated": false,
-      "evidence_type": "direct_experimental",
-      "claim_text": "Amorphous carbon coating prevents cathode lattice cracking over 500 cycles at 1C."
+      "nanopub_uri": "urn:nanopub:RAK_J4KkFyzhrj89vckM1Rp4ctB7Ff_mZj",
+      "trusty_id": "RAK_J4KkFyzhrj89vckM1Rp4ctB7Ff_mZj",
+      "content_sha256": "2bf2782a4172ce1ae3f3dbdc90cd51a7872d07b15ffe66638105ddaa8915621a",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RAK_J4KkFyzhrj89vckM1Rp4ctB7Ff_mZj",
+        "assertion_graph_uri": "urn:nanopub:RAK_J4KkFyzhrj89vckM1Rp4ctB7Ff_mZj#assertion",
+        "provenance_graph_uri": "urn:nanopub:RAK_J4KkFyzhrj89vckM1Rp4ctB7Ff_mZj#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RAK_J4KkFyzhrj89vckM1Rp4ctB7Ff_mZj#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX05",
+        "domain": "materials",
+        "subject": "amorphous carbon coating",
+        "relation": "prevents",
+        "object": "cathode lattice cracking during cycling",
+        "conditions_and_scope": "500 cycles at 1C",
+        "quantitative_value": "0 cracks observed in SEM",
+        "negated": false,
+        "claim_text": "Amorphous carbon coating prevents cathode lattice cracking over 500 cycles at 1C."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_05",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_05,paragraph_id=sec3-p5",
+        "minimal_evidence_quote": "Amorphous carbon coating prevents cathode lattice cracking over 500 cycles at 1C.",
+        "evidence_type": "direct_experimental",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "materials"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 05 (materials)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.05",
+        "source_sha256": "2bf2782a4172ce1ae3f3dbdc90cd51a7872d07b15ffe66638105ddaa8915621a",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX06",
-      "domain": "materials",
-      "subject": "DFT-PBE+U calculation",
-      "relation": "supports",
-      "object": "d-band center upshift mechanism",
-      "conditions_and_scope": "U_eff = 4.2 eV, slab (111)",
-      "quantitative_value": "+0.31 eV shift",
-      "negated": false,
-      "evidence_type": "direct_computational",
-      "claim_text": "DFT-PBE+U calculation supports a +0.31 eV d-band center upshift on the (111) slab."
+      "nanopub_uri": "urn:nanopub:RAdo6dxvTwgBTiZydGgoXUGZpkd2GMxz_9",
+      "trusty_id": "RAdo6dxvTwgBTiZydGgoXUGZpkd2GMxz_9",
+      "content_sha256": "768e9dc6f4f08014e26727468285d4199a6477618cc73ffd2d5e9fe4a4bf010b",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RAdo6dxvTwgBTiZydGgoXUGZpkd2GMxz_9",
+        "assertion_graph_uri": "urn:nanopub:RAdo6dxvTwgBTiZydGgoXUGZpkd2GMxz_9#assertion",
+        "provenance_graph_uri": "urn:nanopub:RAdo6dxvTwgBTiZydGgoXUGZpkd2GMxz_9#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RAdo6dxvTwgBTiZydGgoXUGZpkd2GMxz_9#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX06",
+        "domain": "materials",
+        "subject": "DFT-PBE+U calculation",
+        "relation": "supports",
+        "object": "d-band center upshift mechanism",
+        "conditions_and_scope": "U_eff = 4.2 eV, slab (111)",
+        "quantitative_value": "+0.31 eV shift",
+        "negated": false,
+        "claim_text": "DFT-PBE+U calculation supports a +0.31 eV d-band center upshift on the (111) slab."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_06",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_06,paragraph_id=sec3-p6",
+        "minimal_evidence_quote": "DFT-PBE+U calculation supports a +0.31 eV d-band center upshift on the (111) slab.",
+        "evidence_type": "direct_computational",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "materials"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 06 (materials)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.06",
+        "source_sha256": "768e9dc6f4f08014e26727468285d4199a6477618cc73ffd2d5e9fe4a4bf010b",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX07",
-      "domain": "biomedicine",
-      "subject": "Compound-K (10 uM)",
-      "relation": "inhibits",
-      "object": "Kinase-X phosphorylation",
-      "conditions_and_scope": "HeLa cells, 24 h incubation",
-      "quantitative_value": "IC50 = 1.8 uM",
-      "negated": false,
-      "evidence_type": "direct_experimental",
-      "claim_text": "Compound-K inhibits Kinase-X phosphorylation in HeLa cells with IC50 = 1.8 uM."
+      "nanopub_uri": "urn:nanopub:RA2p6O2Ysmzu78oKSWwnacxw89T-_sUeAh",
+      "trusty_id": "RA2p6O2Ysmzu78oKSWwnacxw89T-_sUeAh",
+      "content_sha256": "da9e8ed98b26ceeefca0a496c2769cc70f3d4fefec51e0219606beae9248eb5d",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RA2p6O2Ysmzu78oKSWwnacxw89T-_sUeAh",
+        "assertion_graph_uri": "urn:nanopub:RA2p6O2Ysmzu78oKSWwnacxw89T-_sUeAh#assertion",
+        "provenance_graph_uri": "urn:nanopub:RA2p6O2Ysmzu78oKSWwnacxw89T-_sUeAh#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RA2p6O2Ysmzu78oKSWwnacxw89T-_sUeAh#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX07",
+        "domain": "biomedicine",
+        "subject": "Compound-K (10 uM)",
+        "relation": "inhibits",
+        "object": "Kinase-X phosphorylation",
+        "conditions_and_scope": "HeLa cells, 24 h incubation",
+        "quantitative_value": "IC50 = 1.8 uM",
+        "negated": false,
+        "claim_text": "Compound-K inhibits Kinase-X phosphorylation in HeLa cells with IC50 = 1.8 uM."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_07",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_07,paragraph_id=sec3-p7",
+        "minimal_evidence_quote": "Compound-K inhibits Kinase-X phosphorylation in HeLa cells with IC50 = 1.8 uM.",
+        "evidence_type": "direct_experimental",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "biomedicine"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 07 (biomedicine)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.07",
+        "source_sha256": "da9e8ed98b26ceeefca0a496c2769cc70f3d4fefec51e0219606beae9248eb5d",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX08",
-      "domain": "biomedicine",
-      "subject": "low-dose aspirin cohort",
-      "relation": "associates_with",
-      "object": "reduced cardiovascular event hazard",
-      "conditions_and_scope": "retrospective cohort n = 4200, age 55-75",
-      "quantitative_value": "HR = 0.84 (95% CI 0.75-0.94)",
-      "negated": false,
-      "evidence_type": "direct_tabular",
-      "claim_text": "Low-dose aspirin is associated with lower cardiovascular event hazard (HR = 0.84, 95% CI 0.75-0.94) in ages 55-75."
+      "nanopub_uri": "urn:nanopub:RA4wHqPN1DNnlO8b2qZSxH10z6u0koljXc",
+      "trusty_id": "RA4wHqPN1DNnlO8b2qZSxH10z6u0koljXc",
+      "content_sha256": "e301ea3cdd4336794ef1bdaa652c47d74cfabb49289635dc0a4edb43286c4e6e",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RA4wHqPN1DNnlO8b2qZSxH10z6u0koljXc",
+        "assertion_graph_uri": "urn:nanopub:RA4wHqPN1DNnlO8b2qZSxH10z6u0koljXc#assertion",
+        "provenance_graph_uri": "urn:nanopub:RA4wHqPN1DNnlO8b2qZSxH10z6u0koljXc#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RA4wHqPN1DNnlO8b2qZSxH10z6u0koljXc#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX08",
+        "domain": "biomedicine",
+        "subject": "low-dose aspirin cohort",
+        "relation": "associates_with",
+        "object": "reduced cardiovascular event hazard",
+        "conditions_and_scope": "retrospective cohort n = 4200, age 55-75",
+        "quantitative_value": "HR = 0.84 (95% CI 0.75-0.94)",
+        "negated": false,
+        "claim_text": "Low-dose aspirin is associated with lower cardiovascular event hazard (HR = 0.84, 95% CI 0.75-0.94) in ages 55-75."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_08",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_08,paragraph_id=sec3-p8",
+        "minimal_evidence_quote": "Low-dose aspirin is associated with lower cardiovascular event hazard (HR = 0.84, 95% CI 0.75-0.94) in ages 55-75.",
+        "evidence_type": "direct_tabular",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "biomedicine"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 08 (biomedicine)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.08",
+        "source_sha256": "e301ea3cdd4336794ef1bdaa652c47d74cfabb49289635dc0a4edb43286c4e6e",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX09",
-      "domain": "biomedicine",
-      "subject": "Protein-B overexpression",
-      "relation": "activates",
-      "object": "autophagy flux marker LC3-II",
-      "conditions_and_scope": "serum starvation, 6 h",
-      "quantitative_value": "2.6-fold increase",
-      "negated": false,
-      "evidence_type": "direct_experimental",
-      "claim_text": "Protein-B overexpression activates LC3-II accumulation by 2.6-fold under 6 h serum starvation."
+      "nanopub_uri": "urn:nanopub:RA_2GbzL2MJyNsaEHmwccxaXb_geg4cLqi",
+      "trusty_id": "RA_2GbzL2MJyNsaEHmwccxaXb_geg4cLqi",
+      "content_sha256": "ff619bccbd8c27236c6841e6c1c7316976ff81e83870baa2db16bbc8cc8bb02a",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RA_2GbzL2MJyNsaEHmwccxaXb_geg4cLqi",
+        "assertion_graph_uri": "urn:nanopub:RA_2GbzL2MJyNsaEHmwccxaXb_geg4cLqi#assertion",
+        "provenance_graph_uri": "urn:nanopub:RA_2GbzL2MJyNsaEHmwccxaXb_geg4cLqi#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RA_2GbzL2MJyNsaEHmwccxaXb_geg4cLqi#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX09",
+        "domain": "biomedicine",
+        "subject": "Protein-B overexpression",
+        "relation": "activates",
+        "object": "autophagy flux marker LC3-II",
+        "conditions_and_scope": "serum starvation, 6 h",
+        "quantitative_value": "2.6-fold increase",
+        "negated": false,
+        "claim_text": "Protein-B overexpression activates LC3-II accumulation by 2.6-fold under 6 h serum starvation."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_09",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_09,paragraph_id=sec3-p9",
+        "minimal_evidence_quote": "Protein-B overexpression activates LC3-II accumulation by 2.6-fold under 6 h serum starvation.",
+        "evidence_type": "direct_experimental",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "biomedicine"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 09 (biomedicine)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.09",
+        "source_sha256": "ff619bccbd8c27236c6841e6c1c7316976ff81e83870baa2db16bbc8cc8bb02a",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX10",
-      "domain": "biomedicine",
-      "subject": "mouse xenograft efficacy",
-      "relation": "limited_by",
-      "object": "lack of human immune microenvironment",
-      "conditions_and_scope": "NOD/SCID immunocompromised model",
-      "quantitative_value": "not_reported",
-      "negated": false,
-      "evidence_type": "indirect_inference",
-      "claim_text": "Translational generalization of mouse xenograft efficacy is limited by the immunocompromised host microenvironment."
+      "nanopub_uri": "urn:nanopub:RAGz8XklC-x9sPbd0GNdQBgYtiZno6M3bR",
+      "trusty_id": "RAGz8XklC-x9sPbd0GNdQBgYtiZno6M3bR",
+      "content_sha256": "1b3f179250bec7db0f6ddd0635d401818b62667a3a3376d145316ee1bfc65ddc",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RAGz8XklC-x9sPbd0GNdQBgYtiZno6M3bR",
+        "assertion_graph_uri": "urn:nanopub:RAGz8XklC-x9sPbd0GNdQBgYtiZno6M3bR#assertion",
+        "provenance_graph_uri": "urn:nanopub:RAGz8XklC-x9sPbd0GNdQBgYtiZno6M3bR#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RAGz8XklC-x9sPbd0GNdQBgYtiZno6M3bR#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX10",
+        "domain": "biomedicine",
+        "subject": "mouse xenograft efficacy",
+        "relation": "limited_by",
+        "object": "lack of human immune microenvironment",
+        "conditions_and_scope": "NOD/SCID immunocompromised model",
+        "quantitative_value": "not_reported",
+        "negated": false,
+        "claim_text": "Translational generalization of mouse xenograft efficacy is limited by the immunocompromised host microenvironment."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_10",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_10,paragraph_id=sec3-p10",
+        "minimal_evidence_quote": "Translational generalization of mouse xenograft efficacy is limited by the immunocompromised host microenvironment.",
+        "evidence_type": "indirect_inference",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "biomedicine"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 10 (biomedicine)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.10",
+        "source_sha256": "1b3f179250bec7db0f6ddd0635d401818b62667a3a3376d145316ee1bfc65ddc",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX11",
-      "domain": "machine_learning",
-      "subject": "Sparse-Attn-v2",
-      "relation": "outperforms",
-      "object": "Dense-Transformer baseline",
-      "conditions_and_scope": "LongBench-32k, identical 7B parameter budget",
-      "quantitative_value": "+4.2 F1 points",
-      "negated": false,
-      "evidence_type": "direct_tabular",
-      "claim_text": "Sparse-Attn-v2 outperforms Dense-Transformer by 4.2 F1 points on LongBench-32k at 7B scale."
+      "nanopub_uri": "urn:nanopub:RAmvajaxmY2kNMulnCjd2dVU4LYgUHtWLr",
+      "trusty_id": "RAmvajaxmY2kNMulnCjd2dVU4LYgUHtWLr",
+      "content_sha256": "9af6a36b1998da434cba59c28ddd9d554e0b620507b562eb35230abe54731947",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RAmvajaxmY2kNMulnCjd2dVU4LYgUHtWLr",
+        "assertion_graph_uri": "urn:nanopub:RAmvajaxmY2kNMulnCjd2dVU4LYgUHtWLr#assertion",
+        "provenance_graph_uri": "urn:nanopub:RAmvajaxmY2kNMulnCjd2dVU4LYgUHtWLr#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RAmvajaxmY2kNMulnCjd2dVU4LYgUHtWLr#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX11",
+        "domain": "machine_learning",
+        "subject": "Sparse-Attn-v2",
+        "relation": "outperforms",
+        "object": "Dense-Transformer baseline",
+        "conditions_and_scope": "LongBench-32k, identical 7B parameter budget",
+        "quantitative_value": "+4.2 F1 points",
+        "negated": false,
+        "claim_text": "Sparse-Attn-v2 outperforms Dense-Transformer by 4.2 F1 points on LongBench-32k at 7B scale."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_11",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_11,paragraph_id=sec3-p11",
+        "minimal_evidence_quote": "Sparse-Attn-v2 outperforms Dense-Transformer by 4.2 F1 points on LongBench-32k at 7B scale.",
+        "evidence_type": "direct_tabular",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "machine_learning"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 11 (machine_learning)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.11",
+        "source_sha256": "9af6a36b1998da434cba59c28ddd9d554e0b620507b562eb35230abe54731947",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX12",
-      "domain": "machine_learning",
-      "subject": "INT4 post-training quantization",
-      "relation": "underperforms",
-      "object": "FP16 full-precision weights on arithmetic reasoning",
-      "conditions_and_scope": "GSM8K zero-shot",
-      "quantitative_value": "-3.1% accuracy",
-      "negated": false,
-      "evidence_type": "direct_tabular",
-      "claim_text": "INT4 post-training quantization underperforms FP16 weights by 3.1% accuracy on zero-shot GSM8K."
+      "nanopub_uri": "urn:nanopub:RA_Ub9YVlMeUxgN9f2LnUTQORruluA-TDR",
+      "trusty_id": "RA_Ub9YVlMeUxgN9f2LnUTQORruluA-TDR",
+      "content_sha256": "fd46fd61594c794c6037d7f62e751340e46bba5b80f930d15733757146e78d8a",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RA_Ub9YVlMeUxgN9f2LnUTQORruluA-TDR",
+        "assertion_graph_uri": "urn:nanopub:RA_Ub9YVlMeUxgN9f2LnUTQORruluA-TDR#assertion",
+        "provenance_graph_uri": "urn:nanopub:RA_Ub9YVlMeUxgN9f2LnUTQORruluA-TDR#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RA_Ub9YVlMeUxgN9f2LnUTQORruluA-TDR#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX12",
+        "domain": "machine_learning",
+        "subject": "INT4 post-training quantization",
+        "relation": "underperforms",
+        "object": "FP16 full-precision weights on arithmetic reasoning",
+        "conditions_and_scope": "GSM8K zero-shot",
+        "quantitative_value": "-3.1% accuracy",
+        "negated": false,
+        "claim_text": "INT4 post-training quantization underperforms FP16 weights by 3.1% accuracy on zero-shot GSM8K."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_12",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_12,paragraph_id=sec3-p12",
+        "minimal_evidence_quote": "INT4 post-training quantization underperforms FP16 weights by 3.1% accuracy on zero-shot GSM8K.",
+        "evidence_type": "direct_tabular",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "machine_learning"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 12 (machine_learning)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.12",
+        "source_sha256": "fd46fd61594c794c6037d7f62e751340e46bba5b80f930d15733757146e78d8a",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX13",
-      "domain": "machine_learning",
-      "subject": "Contrastive pretraining loss",
-      "relation": "depends_on",
-      "object": "negative batch size >= 2048",
-      "conditions_and_scope": "ImageNet-1K linear probe",
-      "quantitative_value": "saturation at B = 2048",
-      "negated": false,
-      "evidence_type": "direct_computational",
-      "claim_text": "Contrastive pretraining performance depends on negative batch size up to B = 2048."
+      "nanopub_uri": "urn:nanopub:RArcwqa-Td4KrghsWsH79TNeYrkc-kF8cA",
+      "trusty_id": "RArcwqa-Td4KrghsWsH79TNeYrkc-kF8cA",
+      "content_sha256": "adcc2a6be4dde0aae086c5ac1fbf5335e62b91cfa417c70025415df2c12044e6",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RArcwqa-Td4KrghsWsH79TNeYrkc-kF8cA",
+        "assertion_graph_uri": "urn:nanopub:RArcwqa-Td4KrghsWsH79TNeYrkc-kF8cA#assertion",
+        "provenance_graph_uri": "urn:nanopub:RArcwqa-Td4KrghsWsH79TNeYrkc-kF8cA#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RArcwqa-Td4KrghsWsH79TNeYrkc-kF8cA#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX13",
+        "domain": "machine_learning",
+        "subject": "Contrastive pretraining loss",
+        "relation": "depends_on",
+        "object": "negative batch size >= 2048",
+        "conditions_and_scope": "ImageNet-1K linear probe",
+        "quantitative_value": "saturation at B = 2048",
+        "negated": false,
+        "claim_text": "Contrastive pretraining performance depends on negative batch size up to B = 2048."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_13",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_13,paragraph_id=sec3-p13",
+        "minimal_evidence_quote": "Contrastive pretraining performance depends on negative batch size up to B = 2048.",
+        "evidence_type": "direct_computational",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "machine_learning"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 13 (machine_learning)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.13",
+        "source_sha256": "adcc2a6be4dde0aae086c5ac1fbf5335e62b91cfa417c70025415df2c12044e6",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX14",
-      "domain": "physics",
-      "subject": "superconducting critical temperature Tc",
-      "relation": "independent_of",
-      "object": "substrate thickness above 50 nm",
-      "conditions_and_scope": "NbTiN thin films on SiO2",
-      "quantitative_value": "Tc = 13.4 +/- 0.1 K",
-      "negated": false,
-      "evidence_type": "direct_experimental",
-      "claim_text": "Critical temperature Tc of NbTiN films is independent of substrate thickness above 50 nm (13.4 +/- 0.1 K)."
+      "nanopub_uri": "urn:nanopub:RAmmIRa7IfsV6WdvY_zArx1NUxYzYkR4lE",
+      "trusty_id": "RAmmIRa7IfsV6WdvY_zArx1NUxYzYkR4lE",
+      "content_sha256": "9a62116bb21fb15e9676f63fcc0af1d4d531633624478944ac26781f69237736",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RAmmIRa7IfsV6WdvY_zArx1NUxYzYkR4lE",
+        "assertion_graph_uri": "urn:nanopub:RAmmIRa7IfsV6WdvY_zArx1NUxYzYkR4lE#assertion",
+        "provenance_graph_uri": "urn:nanopub:RAmmIRa7IfsV6WdvY_zArx1NUxYzYkR4lE#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RAmmIRa7IfsV6WdvY_zArx1NUxYzYkR4lE#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX14",
+        "domain": "physics",
+        "subject": "superconducting critical temperature Tc",
+        "relation": "independent_of",
+        "object": "substrate thickness above 50 nm",
+        "conditions_and_scope": "NbTiN thin films on SiO2",
+        "quantitative_value": "Tc = 13.4 +/- 0.1 K",
+        "negated": false,
+        "claim_text": "Critical temperature Tc of NbTiN films is independent of substrate thickness above 50 nm (13.4 +/- 0.1 K)."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_14",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_14,paragraph_id=sec3-p14",
+        "minimal_evidence_quote": "Critical temperature Tc of NbTiN films is independent of substrate thickness above 50 nm (13.4 +/- 0.1 K).",
+        "evidence_type": "direct_experimental",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "physics"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 14 (physics)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.14",
+        "source_sha256": "9a62116bb21fb15e9676f63fcc0af1d4d531633624478944ac26781f69237736",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX15",
-      "domain": "physics",
-      "subject": "Theorem 2 convergence bound",
-      "relation": "achieves_metric",
-      "object": "O(1/sqrt(T)) regret rate",
-      "conditions_and_scope": "convex Lipschitz loss on compact domain",
-      "quantitative_value": "O(1/sqrt(T))",
-      "negated": false,
-      "evidence_type": "direct_mathematical_proof",
-      "claim_text": "Theorem 2 establishes an O(1/sqrt(T)) convergence rate for convex Lipschitz losses on compact domains."
+      "nanopub_uri": "urn:nanopub:RAk1l11O4gLKs3Xi8mnRirgMvkV2HcgNIm",
+      "trusty_id": "RAk1l11O4gLKs3Xi8mnRirgMvkV2HcgNIm",
+      "content_sha256": "935975d4ee202cab375e2f269d18ab80cbe45761dc80d22612734e9748fe3a21",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RAk1l11O4gLKs3Xi8mnRirgMvkV2HcgNIm",
+        "assertion_graph_uri": "urn:nanopub:RAk1l11O4gLKs3Xi8mnRirgMvkV2HcgNIm#assertion",
+        "provenance_graph_uri": "urn:nanopub:RAk1l11O4gLKs3Xi8mnRirgMvkV2HcgNIm#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RAk1l11O4gLKs3Xi8mnRirgMvkV2HcgNIm#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX15",
+        "domain": "physics",
+        "subject": "Theorem 2 convergence bound",
+        "relation": "achieves_metric",
+        "object": "O(1/sqrt(T)) regret rate",
+        "conditions_and_scope": "convex Lipschitz loss on compact domain",
+        "quantitative_value": "O(1/sqrt(T))",
+        "negated": false,
+        "claim_text": "Theorem 2 establishes an O(1/sqrt(T)) convergence rate for convex Lipschitz losses on compact domains."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_15",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_15,paragraph_id=sec3-p15",
+        "minimal_evidence_quote": "Theorem 2 establishes an O(1/sqrt(T)) convergence rate for convex Lipschitz losses on compact domains.",
+        "evidence_type": "direct_mathematical_proof",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "physics"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 15 (physics)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.15",
+        "source_sha256": "935975d4ee202cab375e2f269d18ab80cbe45761dc80d22612734e9748fe3a21",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX16",
-      "domain": "chemistry",
-      "subject": "Pd/C hydrogenation protocol",
-      "relation": "uses_method_or_material",
-      "object": "5 wt% Pd on activated carbon under 1 bar H2",
-      "conditions_and_scope": "ethanol solvent, 25 C",
-      "quantitative_value": "5 wt% Pd, 1 bar H2",
-      "negated": false,
-      "evidence_type": "direct_experimental",
-      "claim_text": "The hydrogenation protocol uses 5 wt% Pd/C under 1 bar H2 in ethanol at 25 C."
+      "nanopub_uri": "urn:nanopub:RAYlaG1hQrRxTjwLhg4eISbfFRbU1tla70",
+      "trusty_id": "RAYlaG1hQrRxTjwLhg4eISbfFRbU1tla70",
+      "content_sha256": "625686d6142b4714e3c0b860e1e2126df1516d4d6d95aef41dab0caffe08e341",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RAYlaG1hQrRxTjwLhg4eISbfFRbU1tla70",
+        "assertion_graph_uri": "urn:nanopub:RAYlaG1hQrRxTjwLhg4eISbfFRbU1tla70#assertion",
+        "provenance_graph_uri": "urn:nanopub:RAYlaG1hQrRxTjwLhg4eISbfFRbU1tla70#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RAYlaG1hQrRxTjwLhg4eISbfFRbU1tla70#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX16",
+        "domain": "chemistry",
+        "subject": "Pd/C hydrogenation protocol",
+        "relation": "uses_method_or_material",
+        "object": "5 wt% Pd on activated carbon under 1 bar H2",
+        "conditions_and_scope": "ethanol solvent, 25 C",
+        "quantitative_value": "5 wt% Pd, 1 bar H2",
+        "negated": false,
+        "claim_text": "The hydrogenation protocol uses 5 wt% Pd/C under 1 bar H2 in ethanol at 25 C."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_16",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_16,paragraph_id=sec3-p16",
+        "minimal_evidence_quote": "The hydrogenation protocol uses 5 wt% Pd/C under 1 bar H2 in ethanol at 25 C.",
+        "evidence_type": "direct_experimental",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "chemistry"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 16 (chemistry)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.16",
+        "source_sha256": "625686d6142b4714e3c0b860e1e2126df1516d4d6d95aef41dab0caffe08e341",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX17",
-      "domain": "chemistry",
-      "subject": "in situ Raman spectroscopy data",
-      "relation": "contradicts",
-      "object": "single-site mononuclear intermediate hypothesis",
-      "conditions_and_scope": "0.8 V vs RHE, pH 13",
-      "quantitative_value": "band at 842 cm^-1",
-      "negated": false,
-      "evidence_type": "direct_experimental",
-      "claim_text": "In situ Raman band at 842 cm^-1 contradicts the single-site mononuclear intermediate hypothesis at 0.8 V vs RHE."
+      "nanopub_uri": "urn:nanopub:RAU9nu-fsvll2wU7nLn38cXdOHHtVkWWDj",
+      "trusty_id": "RAU9nu-fsvll2wU7nLn38cXdOHHtVkWWDj",
+      "content_sha256": "53d9eef9fb2f965db053b9cb9f7f1c5dd3871ed5645960e32d8ed2ff221f43a1",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RAU9nu-fsvll2wU7nLn38cXdOHHtVkWWDj",
+        "assertion_graph_uri": "urn:nanopub:RAU9nu-fsvll2wU7nLn38cXdOHHtVkWWDj#assertion",
+        "provenance_graph_uri": "urn:nanopub:RAU9nu-fsvll2wU7nLn38cXdOHHtVkWWDj#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RAU9nu-fsvll2wU7nLn38cXdOHHtVkWWDj#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX17",
+        "domain": "chemistry",
+        "subject": "in situ Raman spectroscopy data",
+        "relation": "contradicts",
+        "object": "single-site mononuclear intermediate hypothesis",
+        "conditions_and_scope": "0.8 V vs RHE, pH 13",
+        "quantitative_value": "band at 842 cm^-1",
+        "negated": false,
+        "claim_text": "In situ Raman band at 842 cm^-1 contradicts the single-site mononuclear intermediate hypothesis at 0.8 V vs RHE."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_17",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_17,paragraph_id=sec3-p17",
+        "minimal_evidence_quote": "In situ Raman band at 842 cm^-1 contradicts the single-site mononuclear intermediate hypothesis at 0.8 V vs RHE.",
+        "evidence_type": "direct_experimental",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "chemistry"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 17 (chemistry)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.17",
+        "source_sha256": "53d9eef9fb2f965db053b9cb9f7f1c5dd3871ed5645960e32d8ed2ff221f43a1",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX18",
-      "domain": "climate",
-      "subject": "urban tree canopy expansion (+15%)",
-      "relation": "decreases",
-      "object": "peak daytime land surface temperature",
-      "conditions_and_scope": "temperate cities, summer heatwaves",
-      "quantitative_value": "-1.9 +/- 0.4 C",
-      "negated": false,
-      "evidence_type": "direct_computational",
-      "claim_text": "A 15% urban tree canopy expansion decreases peak daytime land surface temperature by 1.9 +/- 0.4 C."
+      "nanopub_uri": "urn:nanopub:RAipRxH32px0xULhu5vVLOQbwMWrNo4LnI",
+      "trusty_id": "RAipRxH32px0xULhu5vVLOQbwMWrNo4LnI",
+      "content_sha256": "8a94711f7da9c74c542e1bb9bd52ce41bc0c5ab368e0b9c8f4be27062d473637",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RAipRxH32px0xULhu5vVLOQbwMWrNo4LnI",
+        "assertion_graph_uri": "urn:nanopub:RAipRxH32px0xULhu5vVLOQbwMWrNo4LnI#assertion",
+        "provenance_graph_uri": "urn:nanopub:RAipRxH32px0xULhu5vVLOQbwMWrNo4LnI#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RAipRxH32px0xULhu5vVLOQbwMWrNo4LnI#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX18",
+        "domain": "climate",
+        "subject": "urban tree canopy expansion (+15%)",
+        "relation": "decreases",
+        "object": "peak daytime land surface temperature",
+        "conditions_and_scope": "temperate cities, summer heatwaves",
+        "quantitative_value": "-1.9 +/- 0.4 C",
+        "negated": false,
+        "claim_text": "A 15% urban tree canopy expansion decreases peak daytime land surface temperature by 1.9 +/- 0.4 C."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_18",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_18,paragraph_id=sec3-p18",
+        "minimal_evidence_quote": "A 15% urban tree canopy expansion decreases peak daytime land surface temperature by 1.9 +/- 0.4 C.",
+        "evidence_type": "direct_computational",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "climate"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 18 (climate)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.18",
+        "source_sha256": "8a94711f7da9c74c542e1bb9bd52ce41bc0c5ab368e0b9c8f4be27062d473637",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX19",
-      "domain": "climate",
-      "subject": "prior satellite albedo estimate [Ref 14]",
-      "relation": "associates_with",
-      "object": "Arctic amplification feedback",
-      "conditions_and_scope": "cited background literature (1979-2018)",
-      "quantitative_value": "not_reported",
-      "negated": false,
-      "evidence_type": "cited_prior_work",
-      "claim_text": "Prior satellite albedo estimates associate surface darkening with Arctic amplification feedback (cited background)."
+      "nanopub_uri": "urn:nanopub:RA4aXBoDZcOo_XI85t0mbIYG5Z9rKgOaKG",
+      "trusty_id": "RA4aXBoDZcOo_XI85t0mbIYG5Z9rKgOaKG",
+      "content_sha256": "e1a5c1a0365c3a8fd723ce6dd266c8606e59f6b2a039a286e6077ca37cbf55b4",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RA4aXBoDZcOo_XI85t0mbIYG5Z9rKgOaKG",
+        "assertion_graph_uri": "urn:nanopub:RA4aXBoDZcOo_XI85t0mbIYG5Z9rKgOaKG#assertion",
+        "provenance_graph_uri": "urn:nanopub:RA4aXBoDZcOo_XI85t0mbIYG5Z9rKgOaKG#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RA4aXBoDZcOo_XI85t0mbIYG5Z9rKgOaKG#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX19",
+        "domain": "climate",
+        "subject": "prior satellite albedo estimate [Ref 14]",
+        "relation": "associates_with",
+        "object": "Arctic amplification feedback",
+        "conditions_and_scope": "cited background literature (1979-2018)",
+        "quantitative_value": "not_reported",
+        "negated": false,
+        "claim_text": "Prior satellite albedo estimates associate surface darkening with Arctic amplification feedback (cited background)."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_19",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_19,paragraph_id=sec3-p19",
+        "minimal_evidence_quote": "Prior satellite albedo estimates associate surface darkening with Arctic amplification feedback (cited background).",
+        "evidence_type": "cited_prior_work",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "climate"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 19 (climate)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.19",
+        "source_sha256": "e1a5c1a0365c3a8fd723ce6dd266c8606e59f6b2a039a286e6077ca37cbf55b4",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     },
     {
       "_synthetic_example": true,
-      "assertion_id": "EX20",
-      "domain": "polymer",
-      "subject": "chain entanglement density",
-      "relation": "increases",
-      "object": "tensile fracture toughness of elastomer",
-      "conditions_and_scope": "strain rate 0.1 s^-1, 23 C",
-      "quantitative_value": "3.4-fold increase",
-      "negated": false,
-      "evidence_type": "direct_experimental",
-      "claim_text": "Higher chain entanglement density increases elastomer tensile fracture toughness 3.4-fold at 0.1 s^-1 and 23 C."
+      "nanopub_uri": "urn:nanopub:RA6wNmF3pPL0aA3V2Oz7IvW3k0iKduSWBm",
+      "trusty_id": "RA6wNmF3pPL0aA3V2Oz7IvW3k0iKduSWBm",
+      "content_sha256": "eb0366177a4f2f4680dd5d8ecfb22f5b793488a76e496066d9b3987e231fc6f7",
+      "head": {
+        "nanopub_uri": "urn:nanopub:RA6wNmF3pPL0aA3V2Oz7IvW3k0iKduSWBm",
+        "assertion_graph_uri": "urn:nanopub:RA6wNmF3pPL0aA3V2Oz7IvW3k0iKduSWBm#assertion",
+        "provenance_graph_uri": "urn:nanopub:RA6wNmF3pPL0aA3V2Oz7IvW3k0iKduSWBm#provenance",
+        "pubinfo_graph_uri": "urn:nanopub:RA6wNmF3pPL0aA3V2Oz7IvW3k0iKduSWBm#pubinfo"
+      },
+      "assertion": {
+        "assertion_id": "EX20",
+        "domain": "polymer",
+        "subject": "chain entanglement density",
+        "relation": "increases",
+        "object": "tensile fracture toughness of elastomer",
+        "conditions_and_scope": "strain rate 0.1 s^-1, 23 C",
+        "quantitative_value": "3.4-fold increase",
+        "negated": false,
+        "claim_text": "Higher chain entanglement density increases elastomer tensile fracture toughness 3.4-fold at 0.1 s^-1 and 23 C."
+      },
+      "provenance": {
+        "source_id": "synthetic_src_20",
+        "location_type": "jats_paragraph_id",
+        "location_ref": "source_id=synthetic_src_20,paragraph_id=sec3-p20",
+        "minimal_evidence_quote": "Higher chain entanglement density increases elastomer tensile fracture toughness 3.4-fold at 0.1 s^-1 and 23 C.",
+        "evidence_type": "direct_experimental",
+        "confidence_basis": "Synthetic benchmark example",
+        "study_method": "polymer"
+      },
+      "pubinfo": {
+        "paper_title": "Synthetic Benchmark Study 20 (polymer)",
+        "paper_authors": [
+          "Synthetic Example Author"
+        ],
+        "paper_year": 2025,
+        "paper_doi_or_id": "10.1000/synthetic.ex.20",
+        "source_sha256": "eb0366177a4f2f4680dd5d8ecfb22f5b793488a76e496066d9b3987e231fc6f7",
+        "created_at": "2026-01-01T00:00:00Z",
+        "generator": "scipdf-nanopub-extractor/1.1.0"
+      }
     }
   ]
 }

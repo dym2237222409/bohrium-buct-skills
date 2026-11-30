@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "styles": {
     "gbt7714_numeric": {
       "label": "GB/T 7714-2015 (Sequential Numeric / 顺序编码制)",
@@ -27,6 +27,7 @@
         "techreport": "[R]",
         "patent": "[P]",
         "standard": "[S]",
+        "dataset": "[DS]",
         "preprint": "[EB/OL]",
         "misc": "[EB/OL]",
         "online": "[EB/OL]"
@@ -44,6 +45,23 @@
       "etal_zh": "等",
       "etal_en": "et al.",
       "include_doc_type_code": true,
+      "doc_type_codes": {
+        "article": "[J]",
+        "inproceedings": "[C]",
+        "conference": "[C]",
+        "book": "[M]",
+        "incollection": "[M]",
+        "phdthesis": "[D]",
+        "mastersthesis": "[D]",
+        "thesis": "[D]",
+        "techreport": "[R]",
+        "patent": "[P]",
+        "standard": "[S]",
+        "dataset": "[DS]",
+        "preprint": "[EB/OL]",
+        "misc": "[EB/OL]",
+        "online": "[EB/OL]"
+      },
       "required_fields": ["authors", "title", "year", "venue"]
     },
     "apa7": {
@@ -104,6 +122,7 @@
       "compress_ranges": true,
       "min_range_length": 3,
       "superscript_default": true,
+      "html_superscript": true,
       "max_authors_before_etal": 5,
       "etal_en": "et al.",
       "etal_zh": "et al.",
@@ -116,7 +135,7 @@
       "order": "first_appearance",
       "in_text_open": "(",
       "in_text_close": ")",
-      "in_text_sep": ",",
+      "in_text_sep": ", ",
       "range_sep": "–",
       "compress_ranges": true,
       "min_range_length": 3,
@@ -127,16 +146,48 @@
       "required_fields": ["authors", "title", "year", "venue"]
     },
     "chicago_author_year": {
-      "label": "Chicago 17th (Author-Date)",
+      "label": "Chicago 17th Edition (Author-Date)",
       "mode": "author_year",
       "order": "alphabetical",
       "in_text_open": "(",
       "in_text_close": ")",
       "in_text_sep": "; ",
+      "author_year_sep": " ",
       "max_authors_before_etal": 3,
       "etal_en": "et al.",
       "etal_zh": "等",
       "include_doc_type_code": false,
+      "required_fields": ["authors", "title", "year", "venue"]
+    },
+    "footnote_numeric": {
+      "label": "Footnote Numeric Citation Style (脚注引用制)",
+      "mode": "footnote",
+      "order": "first_appearance",
+      "in_text_open": "[^",
+      "in_text_close": "]",
+      "in_text_sep": "][^",
+      "compress_ranges": false,
+      "max_authors_before_etal": 3,
+      "etal_zh": "等",
+      "etal_en": "et al.",
+      "include_doc_type_code": true,
+      "doc_type_codes": {
+        "article": "[J]",
+        "inproceedings": "[C]",
+        "conference": "[C]",
+        "book": "[M]",
+        "incollection": "[M]",
+        "phdthesis": "[D]",
+        "mastersthesis": "[D]",
+        "thesis": "[D]",
+        "techreport": "[R]",
+        "patent": "[P]",
+        "standard": "[S]",
+        "dataset": "[DS]",
+        "preprint": "[EB/OL]",
+        "misc": "[EB/OL]",
+        "online": "[EB/OL]"
+      },
       "required_fields": ["authors", "title", "year", "venue"]
     },
     "latex_bibtex": {

@@ -2,10 +2,12 @@
   "case_id": "<copied_verbatim_from_/input/case.json>",
   "status": "completed",
   "skill_name": "scipdf-methods-experiments-writer",
+  "domain_profile": "computational_ml",
   "deliverables": {
     "manuscript_md": "methods_and_experiments.md",
     "manuscript_tex": null,
     "parameter_table_md": "parameter_table.md",
+    "parameter_table_tex": "parameter_table.tex",
     "reproducibility_and_questions_md": "reproducibility_and_questions.md",
     "fact_provenance_json": "fact_provenance.json"
   },

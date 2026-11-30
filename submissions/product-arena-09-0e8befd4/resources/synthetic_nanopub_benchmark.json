@@ -1,0 +1,28 @@
+{
+  "_synthetic_benchmark_notice": "SYNTHETIC REUSABLE BENCHMARK & RUBRIC ONLY — NOT FORMAL COMPETITION TEST DATA",
+  "version": "1.1.0",
+  "scoring_dimensions_100pt": {
+    "actual_effect_40": ["atomic_falsifiable_granularity_15", "verbatim_minimal_evidence_and_direction_15", "four_graph_field_completeness_5", "end_to_end_source_traceability_5"],
+    "usage_gain_25": ["assertion_and_evidence_precision_gain_15", "turn_and_manual_cleaning_reduction_5", "fair_ablation_verifiability_5"],
+    "innovation_gain_15": ["trusty_hash_and_conflict_detection_5", "obo_relation_mapping_and_multi_passage_binding_5", "boundary_proof_vs_paragraph_dump_5"],
+    "reliable_ux_10": ["trigger_and_cli_usability_3", "multi_format_repeatability_4", "scanned_encrypted_doi_edge_handling_3"],
+    "ecosystem_10": ["documentation_and_field_dictionary_3", "reusable_vocab_20_samples_and_query_cli_4", "benchmark_and_methodology_sharing_3"]
+  },
+  "synthetic_cases": [
+    {
+      "case_id": "syn-bench-catalysis-split",
+      "source_passage": "Pt-Sn/Al2O3 increases propane conversion by 19.2% at 580 C while suppressing coke formation by 64% over 24 h; however, E. coli bio-leaching pretreatment had no significant effect on dispersion (p = 0.38).",
+      "expected_atomic_count": 3,
+      "pitfalls_tested": ["compound_while_clause_split", "binomial_E_coli_sentence_count", "null_finding_preservation"]
+    },
+    {
+      "case_id": "syn-bench-two-paper-isolation",
+      "papers": [
+        {"source_id": "primary", "doi": "10.1000/syn.p1<2024>", "text": "At 1 bar CO2, Cu-NC achieves 68% Faradaic efficiency toward C2H4."},
+        {"source_id": "secondary", "doi": "10.1000/syn.p2%2025", "text": "Above 10 bar CO2, Cu-NC decreases C2H4 Faradaic efficiency to 31% due to carbonate precipitation."}
+      ],
+      "expected_atomic_count": 2,
+      "pitfalls_tested": ["per_paper_doi_isolation", "sici_doi_iri_url_encoding", "regime_dependent_conflict_detection"]
+    }
+  ]
+}

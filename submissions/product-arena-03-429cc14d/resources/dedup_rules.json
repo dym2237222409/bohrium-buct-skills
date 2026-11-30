@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0",
-  "description": "Explainable 4-tier bibliography deduplication rules with anti-false-merge guardrails and field provenance priority.",
+  "schema_version": "2.0",
+  "description": "Explainable 4-tier bibliography deduplication rules with bilingual CJK-Pinyin surname matching, transitive anti-false-merge guardrails, and field provenance priority.",
   "thresholds": {
     "preprint_published_title_similarity": 0.90,
     "cross_db_title_similarity": 0.92,
+    "bilingual_title_en_similarity": 0.88,
+    "pdf_fulltext_title_similarity": 0.88,
     "author_overlap_min": 0.50,
     "preprint_max_year_diff": 2,
     "cross_db_max_year_diff": 1,
@@ -34,7 +36,8 @@
   ],
   "anti_false_merge_rules": [
     "NEVER merge two records that carry two distinct, valid non-preprint DOIs.",
-    "NEVER merge two records by the same first author in the same year if normalized title similarity < 0.75.",
+    "NEVER merge two records by the same first author in the same year if normalized title similarity < 0.75 (unless bilingual cross-script match passes Tier 3B volume+first-page or English-title verification).",
+    "TRANSITIVE GUARD: NEVER unite two Union-Find clusters if ANY pair (u, v) across the two clusters appears in kept_separate_audit (DistinctDOI or SameAuthorSameYearDistinctWork).",
     "NEVER silently overwrite conflicting metadata (e.g., conflicting publication years or non-overlapping page ranges); preserve canonical value and log conflict in field_conflicts."
   ]
 }

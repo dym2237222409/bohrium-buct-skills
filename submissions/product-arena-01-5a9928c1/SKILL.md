@@ -1,26 +1,24 @@
 ---
 name: scipdf-faithful-translator
-description: Terminology-locked, paragraph-aligned scientific literature translation workflow with XY-Cut multi-column segmentation, context-carrying chunked translation, protected number/unit/formula/citation verification, negation & scope polarity auditing, and bilingual provenance reporting.
+description: Bidirectional (EN<->ZH) terminology-locked, paragraph- and sentence-aligned scientific literature translation workflow with XY-Cut multi-column segmentation, 16K-safe batch translation (`locked_translation_batches.json` + `--translations-dir`), protected number/unit/formula/citation/DOI verification, compound-safe negation & scope polarity auditing, and bilingual provenance reporting. Do NOT trigger for pure Q&A or monolingual grammar polishing without translation.
 ---
 
 # Scientific Literature Faithful Translator (`scipdf-faithful-translator`)
 
 ## 1. Purpose & Trigger Conditions
 
-Use this Skill whenever a task involves **translating scientific papers, technical sections, figure/table captions, or structured excerpts** where **terminology consistency, 1-to-1 paragraph alignment, numerical/formula/citation preservation, logical polarity (negation/hedging/conditions), and verbatim source traceability** are evaluated.
+Use this Skill whenever a task involves **translating scientific papers, technical sections, figure/table captions, tables, or structured JATS/JSON/XML/DOCX/LaTeX excerpts (EN→ZH or ZH→EN)** where **terminology consistency, 1-to-1 paragraph & sentence alignment, numerical/unit/formula/citation preservation, logical polarity (negation/hedging/conditions), and verbatim source traceability** are evaluated.
+- **Negative Trigger Boundary**: Do **not** invoke for monolingual grammar polishing (use academic polisher) or pure factual Q&A without translation deliverables.
 
-Instead of relying on prompt-only reminders, this Skill enforces quality mechanically across four pillars:
-1. **术语稳 (Programmatic Terminology Locking)**: Extracts domain terms and paper-defined abbreviations, merges case-supplied glossaries, locks a single canonical target translation per term in `locked_glossary.json`, and **programmatically audits/backfills every occurrence** across Title, Abstract, Body, Captions, and Conclusion.
-2. **段落全 (1:1 Paragraph & Sentence Completeness)**: Uses XY-Cut multi-column layout ordering + cross-column/cross-page paragraph stitching to assign deterministic IDs (`S0001..SNNNN` and sentence IDs `S0001.1..S0001.k`), guaranteeing zero omitted, duplicated, or misaligned paragraphs across long documents.
-3. **关系准 (Relational, Numerical & Symbol Fidelity)**: Extracts protected tokens per segment (numbers, SI units, `[N]` / author-year citations, `Fig./Table/Eq.` cross-references, inline formulas) and runs deterministic post-translation checks on **negation triggers, epistemic hedging (`may/might`), necessary/sufficient conditions (`only when/unless`), quantitative bounds (`at least/no more than`), and concessive contrasts (`although/whereas`)**.
-4. **可核验 (Source Provenance & Honest Review Checklist)**: Outputs paragraph-by-paragraph bilingual alignment with `(page, column, section_path, block_id, bbox, translation_rationale)` and generates an explicit **Human Confirmation Checklist** for polysemous terms, ambiguous pronouns, garbled fonts, or image-only regions rather than smoothing over uncertainty.
+This Skill enforces quality mechanically across four pillars:
+1. **术语稳 (Bidirectional Programmatic Terminology Locking)**: Extracts domain terms and paper-defined abbreviations, merges case-supplied glossaries (`Priority 1`), locks canonical translations in `locked_glossary.json`, **embeds `mandatory_terms` directly into every segment of `/app/work/locked_translation_batches.json`**, and programmatically audits/backfills every occurrence across Title, Abstract, Headings, Body, Tables, Captions, and Conclusion.
+2. **段落全 (1:1 Paragraph & Sentence Completeness)**: Reconstructs 1/2-column reading order via XY-Cut + paragraph stitching for `.pdf`, and preserves true structural IDs with honest `page: null` for `.json`/JATS, `.xml`, `.docx`, `.html`, `.tex`, `.md`, `.txt`—assigning deterministic segment IDs (`S0001..SNNNN`) and sentence pairs (`S0001.1 ↔ T0001.1`).
+3. **关系准 (Relational, Numerical & Symbol Fidelity)**: Verifies numbers, SI units, `[N]` / `(Author et al., Year)` / `\cite{}` citations, `Fig./Table/Eq.` ↔ `图/表/式` cross-references, inline LaTeX math, DOIs, and compound-safe bidirectional negation/hedging/conditional/concessive polarity.
+4. **可核验 (Source Provenance & Honest Review Checklist)**: Exports `bilingual_translation.md`, `bilingual_table.md`, `translated_only.md`, `bilingual_segments.json`, `locked_glossary.json`, `translation_qa_report.md`, and contract-verified `/app/output/result.json`.
 
 ---
 
 ## 2. Skill Path Resolution & Bundled Resources
-
-- **Harbor Evaluator Path**: `/skills/weekly-skill`
-- **Standalone Local Path**: Directory containing this `SKILL.md`
 
 ```bash
 if [ -d "/skills/weekly-skill/scripts" ]; then
@@ -31,23 +29,21 @@ fi
 ```
 
 Bundled UTF-8 text resources:
-- `scripts/inspect_case.py`: Discovers `/input/case.json`, `task.md`, source documents, and case glossaries; writes an early honest partial `/app/output/result.json`.
-- `scripts/segment_and_extract_terms.py`: Multi-backend PDF/MD/TXT/TEX layout segmenter + protected-token & term-candidate extractor + context-windowed batch planner (`translation_batches.json`).
-- `scripts/build_and_lock_glossary.py`: Priority-ordered glossary builder & conflict resolver (`case glossary` > `agent curated terms` > `seed scientific glossary`).
-- `scripts/verify_and_export_bilingual.py`: Deterministic completeness, glossary consistency, numerical/citation parity, and negation/condition polarity auditor + bilingual Markdown/JSON exporter.
-- `scripts/self_test.py`: Synthetic 2-column scientific PDF self-test (zero binary files stored).
-- `resources/seed_scientific_glossary.json` & `resources/fidelity_rules.json`: Cross-disciplinary terminology/false-friends dictionary and polarity verification rules.
+- `scripts/inspect_case.py`: Discovers `/input/case.json`, `task.md`, source documents, and case glossaries; saves an early honest partial `/app/output/result.json`.
+- `scripts/segment_and_extract_terms.py`: Multi-backend PDF (with geometric tables + adaptive `tesseract` OCR) and structured JSON/JATS/XML/DOCX/HTML/TEX/MD segmenter.
+- `scripts/build_and_lock_glossary.py`: Priority-ordered bidirectional (EN↔ZH) glossary locker + `locked_translation_batches.json` injector.
+- `scripts/verify_and_export_bilingual.py`: Batch-merging verifier (`--translations-dir` / `--translations-json`), alias backfiller, polarity/token auditor, and contract-safe exporter.
+- `scripts/self_test.py`: End-to-end synthetic verification (2-column PDF + JATS JSON `page: null` + ZH→EN compound safety + batch directory merging).
+- `resources/seed_scientific_glossary.json`, `resources/fidelity_rules.json`, `resources/translation_scoring_rubric.json`.
 - `templates/glossary_schema.json`, `templates/result_template.json` & `examples/minimal_example.md`.
 
 ---
 
 ## 3. Standard Execution Workflow (Harbor `/input` → `/app/work` → `/app/output`)
 
-> **Execution Budget Discipline**: Operate well within the 64-request / 900s / 16384-token budget. Save the initial honest checkpoint in Step 1 immediately, translate batch-by-batch using `translation_batches.json` so responses never hit token truncation, and run mechanical verification in Step 5 before finishing.
+> **16K-Token Budget Discipline**: DeepSeek-Reasoner has a 16,384-token response ceiling *including reasoning*. **Never** try to write 50–150 translated segments in a single monolithic JSON tool call! Always write compact per-batch files (`/app/work/batches/batch_001.json`, `batch_002.json`, ...) from `locked_translation_batches.json` and save incremental checkpoints via `--translations-dir /app/work/batches`.
 
 ### Step 1 — Inspect Case Inputs, Scope & Glossary Constraints
-
-Read the actual `/input/case.json` and `task.md` first (never assume content from file names):
 
 ```bash
 python "${SKILL_DIR}/scripts/inspect_case.py" \
@@ -56,14 +52,9 @@ python "${SKILL_DIR}/scripts/inspect_case.py" \
   --output-dir /app/output
 ```
 
-Inspect `/app/work/case_manifest.json` (and `/input/case.json` + `/input/task.md` directly) to confirm:
-- Exact `case_id` and all required fields/shapes in `output_contract`.
-- Source document path(s), target language (default `zh`, or `en` if ZH→EN), and any specified page/section/paragraph scope.
-- Any mandatory terminology table supplied in `case.json` or `/input/` (`glossaries_found`).
+Read `/app/work/case_manifest.json`, `/input/case.json`, and `/input/task.md` verbatim to confirm `case_id`, all `output_contract` fields/filenames, source path(s), translation direction (`en->zh` or `zh->en`), page/section scope, and any case-provided glossary (`glossaries_found`).
 
 ### Step 2 — Layout-Aware Segmentation & Candidate Term Extraction
-
-Run `segment_and_extract_terms.py` (supports `.pdf`, structured `.json`/JATS, `.xml`, `.docx`, `.md`, `.txt`, `.tex`; pass `--pages` if `case.json` restricts translation to specific pages):
 
 ```bash
 python "${SKILL_DIR}/scripts/segment_and_extract_terms.py" \
@@ -72,70 +63,51 @@ python "${SKILL_DIR}/scripts/segment_and_extract_terms.py" \
   --batch-chars 1800
 ```
 
-**CRITICAL — Satisfy `output_contract` & Preserve Honest Locations**:
-- Check `/input/case.json`'s `output_contract` and `/input/task.md` verbatim before writing outputs; deliver every requested custom filename and top-level `result.json` key.
-- For JATS/JSON/XML/DOCX sources without PDF pages, keep `page: null` and cite true `block_id` / `paragraph_id`—never fabricate `page: 1`.
-- Review `/app/work/segmented/term_candidates.json` (`unassigned_frequent_phrases`, `paper_abbreviation_definitions`, `polysemy_and_false_friend_alerts`) and write `/app/work/agent_terms.json` with domain-grounded translations and `polysemy_decisions`.
+- For non-PDF sources (`.json`, `.xml`, `.docx`, `.html`, `.tex`, `.md`), `page` stays `null` and true `block_id`/`paragraph_id` anchors are preserved—never fabricate `page: 1`.
+- Review `/app/work/segmented/term_candidates.json` and write `/app/work/agent_terms.json` assigning accurate domain-specific translations for `frequent_technical_phrases`, `paper_abbreviation_definitions`, and `polysemy_decisions`.
 
-### Step 3 — Build & Lock the Canonical Terminology Table
+### Step 3 — Lock Canonical Glossary & Generate Term-Enriched Batches
 
 ```bash
 python "${SKILL_DIR}/scripts/build_and_lock_glossary.py" \
   --segments-json /app/work/segmented/source_segments.json \
   --candidates-json /app/work/segmented/term_candidates.json \
   --agent-terms-json /app/work/agent_terms.json \
-  --out-glossary /app/work/locked_glossary.json
+  --out-glossary /app/work/locked_glossary.json \
+  --out-locked-batches /app/work/locked_translation_batches.json
 ```
+*(Add `--custom-glossary <PATH>` for every glossary discovered in Step 1 so case glossaries take Priority 1.)*
 
-(If Step 1 discovered any case-provided glossary file, pass `--custom-glossary <PATH>` so case terms take Priority 1.)
+### Step 4 — Chunked Context-Carrying Batch Translation (`/app/work/batches/batch_XXX.json`)
 
-### Step 4 — Context-Carrying Batch Translation
+Read `/app/work/locked_translation_batches.json`. For each batch `B001..BNNN`, write `/app/work/batches/batch_001.json` (`{"segments": [{"seg_id": "S0001", "target_text": "...", "rationale": "...", "uncertain_spans": []}]}`):
+1. **100% Mandatory Term Compliance**: Use every segment's embedded `mandatory_terms` (`target_term`) verbatim across Title, Abstract, Headings, Body, Tables, Captions, and Conclusion.
+2. **Protected Token Parity**: Preserve all numbers, precisions, SI units, `≤/≥/±`, inline math `$...$`, `Fig./Table/Eq.` numbers, DOIs, and `[N]` / `(Author et al., Year)` / `\cite{}` citations.
+3. **Logical & Syntactic Fidelity**: Use `prev_context_tail` to disambiguate pronouns (`it`, `this`, `the latter`); preserve negation, epistemic hedging (`may/might`), conditions (`only when/unless`), bounds (`at least/no more than`), and concessions (`although/whereas`).
+4. **Early Checkpoint**: After writing `batch_001.json` (on multi-batch papers), run Step 5 once with `--allow-partial` so an honest partial deliverable is saved early in `/app/output/`.
 
-Read `/app/work/locked_glossary.json` and `/app/work/segmented/translation_batches.json`. Translate every translatable segment `S0001..SNNNN` in order, obeying four strict rules:
-1. **Mandatory Glossary Compliance**: Whenever a segment appears in a locked term's `occurrence_segments`, you **must** use its exact `target_term` verbatim across Title, Abstract, Headings, Body, Captions, Table Headers, and Conclusion.
-2. **Protected Token Preservation**: Keep all numbers, decimal precisions, SI units, inequality signs (`≤, ≥, ±`), inline formulas/variables, figure/table numbers, and citation brackets (`[1]`, `[2–4]`, `(Author et al., 2024)`) exact.
-3. **Syntactic & Logical Precision**: Resolve pronoun antecedents (`it`, `this`, `the latter`, `which`) against `prev_context_tail`; preserve negation (`not`, `without`, `fail to`, `independent of`), hedging (`may`, `suggest`), conditions (`only when`, `unless`), and contrasts (`although`, `whereas`).
-4. **Honest Uncertainty Annotation**: If a source span is ambiguous, corrupted, mixed-language, or references an unreadable image formula/table, record it in that segment's `uncertain_spans` list and explain in `rationale` rather than guessing.
-
-Save all segment translations to `/app/work/translated_segments.json` as:
-```json
-{
-  "segments": [
-    {
-      "seg_id": "S0001",
-      "target_text": "...",
-      "rationale": "...",
-      "uncertain_spans": []
-    }
-  ]
-}
-```
-
-### Step 5 — Programmatic Verification, Repair & Deliverable Export
-
-Run the deterministic verifier and exporter:
+### Step 5 — Programmatic Verification, Repair & Contract-Compliant Export
 
 ```bash
 python "${SKILL_DIR}/scripts/verify_and_export_bilingual.py" \
   --segments-json /app/work/segmented/source_segments.json \
-  --translations-json /app/work/translated_segments.json \
+  --translations-dir /app/work/batches \
   --glossary-json /app/work/locked_glossary.json \
   --case-json /input/case.json \
   --output-dir /app/output \
   --strict
 ```
 
-- If `--strict` reports any `glossary_violations`, `missing_segments`, or `fidelity_issues` (number/citation mismatch or negation flip), fix those exact `seg_id`s in `/app/work/translated_segments.json` and re-run Step 5 until `valid: true`.
-- Finally, verify that `/app/output/result.json` satisfies every custom field name/type in `/input/case.json`'s `output_contract` alongside `/app/output/bilingual_translation.md`, `/app/output/bilingual_segments.json`, `/app/output/locked_glossary.json`, and `/app/output/translation_qa_report.md`.
+- Fix any reported `glossary_violations`, `missing_segments`, or `fidelity_issues` in the corresponding batch file and re-run until `valid: true`.
+- Verify `/app/output/result.json` populates every required `output_contract` key and copy deliverables to any custom filename specified in `case.json` / `task.md`.
 
 ---
 
 ## 4. Exception Handling Rules
 
-- **Scanned / Missing Text Layer PDF**: `segment_and_extract_terms.py` logs affected pages in `untranslatable_notices`; if `tesseract` OCR is installed in the container, OCR text may be extracted with explicit OCR confidence caveats; otherwise set `status: "partial"` or `"unverifiable"` and identify exact pages for human takeover.
-- **Image-Based Formulas or Tables**: Translate text captions/headers normally, keep formula identifiers (`Eq. (1)`) intact, and note image-embedded equations/tables in `uncertainty.unverifiable_or_untranslated_spans`.
-- **Encrypted / Corrupted Source**: Report `is_encrypted: true` (`status: "unverifiable"`) without inventing translations.
-- **Unparseable or Foreign-Script References**: Keep bibliography entries in original scholarly citation form (`translatable: false`) and link inline `[N]` citations cleanly.
+- **Scanned / Missing Text Layer PDF**: `segment_and_extract_terms.py` invokes `tesseract` OCR automatically when installed and logs OCR caveats; if unavailable, sets `status: "partial"` / `"unverifiable"` and records exact pages in `uncertainty.human_takeover_locations`.
+- **Image-Based Formulas or Tables**: Keep identifiers (`Eq. (1)`, `Fig. 2`) intact and disclose image-embedded content in `uncertainty.unverifiable_or_untranslated_spans`—never guess unreadable symbols.
+- **Encrypted / Corrupted Source**: Report `is_encrypted: true` (`status: "unverifiable"`) without fabricating translations.
 
 ---
 

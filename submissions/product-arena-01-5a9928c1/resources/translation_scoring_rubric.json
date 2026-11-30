@@ -1,0 +1,79 @@
+{
+  "_notice": "REUSABLE EVALUATION RUBRIC & SYNTHETIC DIAGNOSTIC SUITE — For cross-domain self-assessment and ecosystem reuse; NOT formal platform test answers.",
+  "rubric_version": "1.0.0",
+  "total_points": 100,
+  "bonus_github_points": 5,
+  "dimensions": [
+    {
+      "id": "actual_effectiveness",
+      "name": "实际效果 (Actual Effectiveness)",
+      "max_points": 40,
+      "subcriteria": [
+        {"name": "任务完成度 (Task Completion)", "points": 15, "automated_gate": "segment_completeness_rate == 1.0 across all translatable segments (no summary-only paraphrase)"},
+        {"name": "结果正确性 (Factual & Relational Accuracy)", "points": 15, "automated_gate": "glossary_consistency_rate == 1.0 and fidelity_issue_count == 0 (numbers, units, formulas, citations, negation, conditionals)"},
+        {"name": "结果完整性 (Structural Coverage)", "points": 5, "automated_gate": "Covers Title, Abstract, Headings, Body Paragraphs, Figure/Table Captions, Table Headers/Cells, Equations, Citations, and Locked Glossary"},
+        {"name": "结果可核验性 (Source Traceability)", "points": 5, "automated_gate": "Every segment carries (seg_id, sentence_alignment, honest page/block_id/bbox, translation_rationale)"}
+      ]
+    },
+    {
+      "id": "usage_gain",
+      "name": "使用增益 (Usage Gain vs. Baseline Agent)",
+      "max_points": 25,
+      "subcriteria": [
+        {"name": "质量增益 (Quality Gain)", "points": 15, "check": "Eliminates cross-section term drift, two-column reading-order bleed, and numeric/polarity omissions"},
+        {"name": "效率增益 (Efficiency Gain)", "points": 5, "check": "Batch-embedded mandatory_terms in locked_translation_batches.json avoids 16k-token truncation and manual proofreading loops"},
+        {"name": "增益可验证性 (Verifiable Improvement)", "points": 5, "check": "Deterministic metrics in translation_qa_report.md quantify completeness, glossary consistency, and token parity"}
+      ]
+    },
+    {
+      "id": "innovation_gain",
+      "name": "创新增益 (Methodological Innovation)",
+      "max_points": 15,
+      "subcriteria": [
+        {"name": "新增能力 (New Capabilities)", "points": 5, "check": "Programmatic glossary lock + drift-alias auto-backfill, cross-column/page stitching, protected-token parity, human review checklist"},
+        {"name": "方法改进 (Methodological Rigor)", "points": 5, "check": "Bidirectional EN<->ZH polarity rules with CJK compound masking + sentence-level S0001.k <-> T0001.k alignment"},
+        {"name": "创新证据与价值边界 (Value Boundary)", "points": 5, "check": "Clear delineation of where mechanical locking beats prompt-only translation and where human domain sign-off is required"}
+      ]
+    },
+    {
+      "id": "reliability",
+      "name": "可靠体验 (Reliability & Exception Handling)",
+      "max_points": 10,
+      "subcriteria": [
+        {"name": "调用与易用性 (Triggering & Usability)", "points": 3, "check": "Clear CLI pipeline from /input to /app/output with early checkpointing"},
+        {"name": "运行稳定性 (Multi-Format Stability)", "points": 4, "check": "Handles PDF (1/2-col + tables), JATS XML, JSON, DOCX, HTML, LaTeX, Markdown without None-page crashes"},
+        {"name": "异常处理 (Graceful Degradation)", "points": 3, "check": "Adaptive OCR fallback or honest scanned_no_ocr_available reporting, CID garble detection, image-formula flagging"}
+      ]
+    },
+    {
+      "id": "ecosystem_contribution",
+      "name": "生态贡献 (Documentation & Reusability)",
+      "max_points": 10,
+      "subcriteria": [
+        {"name": "文档完整性 (Documentation)", "points": 3, "check": "SKILL.md, README.md, minimal_example.md, schemas, and failure matrix"},
+        {"name": "资源可复用性 (Reusable Assets)", "points": 4, "check": "89-entry bidirectional seed glossary, fidelity_rules.json, and custom CSV/TSV/JSON glossary plug-in"},
+        {"name": "分享推广价值 (Community Value)", "points": 3, "check": "Self-contained stdlib + PyMuPDF toolchain transferable to chemistry, materials, biology, and ML papers"}
+      ]
+    }
+  ],
+  "synthetic_diagnostic_scenarios": [
+    {
+      "scenario_id": "SYN-DIAG-01",
+      "focus": "Two-column PDF cross-column stitching, table extraction, and drift-alias auto-backfill",
+      "direction": "en->zh",
+      "key_traps": ["Column gutter bleed", "microchannel reactor drifting to 微槽反应器", "only when + does not exceed polarity"]
+    },
+    {
+      "scenario_id": "SYN-DIAG-02",
+      "focus": "Page-null structured JATS JSON/XML/DOCX honesty and multi-section hierarchy",
+      "direction": "en->zh",
+      "key_traps": ["None > None stitcher comparison", "Fabricated page=1 on XML/JSON", "Reference titles mistaken for paper title"]
+    },
+    {
+      "scenario_id": "SYN-DIAG-03",
+      "focus": "Bidirectional ZH->EN translation with CJK non-negation compounds",
+      "direction": "zh->en",
+      "key_traps": ["未来 / 无水 / 不锈钢 / 非晶 false negation triggers", "CJK substring term matching without ASCII word boundary failure"]
+    }
+  ]
+}

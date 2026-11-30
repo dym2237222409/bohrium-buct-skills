@@ -1,36 +1,52 @@
 {
-  "version": "1.0.0",
-  "description": "Six-element completeness checklist and boilerplate limitation anti-patterns for Methods & Experiments writing.",
+  "version": "2.0.0",
+  "description": "Domain-adaptive six-element completeness checklist (ML/Computation, Wet-Lab Chemistry/Materials, DFT/MD Simulation) and boilerplate limitation anti-patterns.",
+  "domain_profiles": [
+    "computational_ml",
+    "wetlab_chemistry_materials",
+    "simulation_dft_md",
+    "general_scientific"
+  ],
   "six_elements": [
     {
       "id": "method_steps",
-      "label_zh": "方法步骤（有序可执行）",
+      "label_zh": "方法或制备步骤（有序可执行：输入/操作/输出/判据）",
       "required_subfields": ["step_id", "name", "inputs", "operation", "outputs", "decision_or_stop_rule", "source_locator"]
     },
     {
       "id": "experimental_setup",
-      "label_zh": "实验设置（训练/验证/测试与软硬件环境）",
-      "required_subfields": ["training", "validation", "testing", "hardware", "software_versions", "random_seeds", "repeat_count"]
+      "label_zh": "实验设置（训练/验证/测试 或 制备/反应/表征评价，含软硬件或仪器条件）",
+      "ml_stage_subfields": ["training", "validation", "testing"],
+      "wetlab_stage_subfields": ["preparation_or_synthesis", "execution_or_reaction", "characterization_or_evaluation"]
     },
     {
       "id": "parameter_table",
-      "label_zh": "参数与来源（名称/取值/单位/作用对象/来源）",
+      "label_zh": "参数与来源（名称/取值/单位/作用对象/来源定位/核验状态）",
       "required_subfields": ["name", "value", "unit", "target_component", "source_locator", "verification_status"]
     },
     {
-      "id": "datasets",
-      "label_zh": "数据集与划分（名称/版本/规模/预处理/划分比例与用途）",
-      "required_subfields": ["name", "version", "size", "preprocessing", "split_strategy", "subset_roles"]
+      "id": "datasets_or_materials",
+      "aliases": ["datasets"],
+      "label_zh": "数据集与划分 或 试剂材料与样品规格（名称/版本或纯度CAS/规模或用量/预处理/划分或分组）",
+      "required_subfields": ["name", "source_locator"]
     },
     {
-      "id": "baselines",
-      "label_zh": "对照实验（基线版本/同预算核验/评价指标/统计方式）",
-      "required_subfields": ["name", "version", "same_budget_verified", "metrics", "statistical_test"]
+      "id": "baselines_or_controls",
+      "aliases": ["baselines"],
+      "label_zh": "对照实验（基线模型或空白/参比样品、同预算/同条件核验、评价指标、统计或误差分析）",
+      "required_subfields": ["name", "metrics", "same_budget_verified", "source_locator"]
     },
     {
       "id": "reproducibility_and_limitations",
       "label_zh": "可复现性清单与具体失效场景限制条件",
-      "required_subfields": ["code_version", "environment", "commands", "seeds", "data_access", "limitations"]
+      "reproducibility_field_groups": [
+        ["code_version", "protocol_or_code_version"],
+        ["environment", "environment_or_instruments"],
+        ["commands", "commands_or_key_conditions"],
+        ["seeds", "seeds_or_repeats"],
+        ["data_access", "data_or_reagent_access"]
+      ],
+      "limitation_subfields": ["failure_regime", "trigger_condition", "applicable_scope", "source_basis"]
     }
   ],
   "boilerplate_limitation_patterns": {

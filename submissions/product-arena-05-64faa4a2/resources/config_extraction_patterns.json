@@ -1,36 +1,71 @@
 {
-  "version": "1.0.0",
-  "description": "Canonical parameter aliases and regex rules for extracting experimental facts from YAML, JSON, INI, TOML, Python, Shell, and log files.",
+  "version": "2.0.0",
+  "description": "Domain-adaptive canonical parameter aliases (ML/Computation + Wet-Lab Chemistry/Catalysis/Materials + DFT/MD Simulation) and environment/instrument regex patterns.",
   "canonical_parameter_aliases": {
-    "learning_rate": ["lr", "learning_rate", "base_lr", "init_lr", "step_size", "eta"],
-    "batch_size": ["batch_size", "bs", "train_batch_size", "per_device_train_batch_size", "micro_batch_size"],
-    "epochs": ["epochs", "num_epochs", "max_epochs", "n_epochs", "num_train_epochs"],
-    "optimizer": ["optimizer", "optim", "opt"],
-    "weight_decay": ["weight_decay", "wd", "l2_reg"],
-    "dropout": ["dropout", "dropout_rate", "drop_rate"],
-    "seed": ["seed", "random_seed", "manual_seed", "torch_seed", "np_seed", "seeds"],
-    "repeat_count": ["num_runs", "n_runs", "repeats", "n_repeats", "num_seeds", "k_folds", "n_splits"],
-    "temperature": ["temperature", "temp", "reaction_temp", "T_K", "T_C"],
-    "pressure": ["pressure", "press", "P_bar", "P_MPa"],
-    "max_seq_len": ["max_len", "max_seq_len", "context_length", "block_size"],
-    "hidden_dim": ["hidden_dim", "hidden_size", "d_model", "embed_dim"],
-    "num_layers": ["num_layers", "n_layers", "depth"],
-    "warmup_steps": ["warmup_steps", "warmup_ratio", "warmup_epochs"],
-    "split_ratio": ["split_ratio", "train_val_test", "test_size", "val_size"]
+    "learning_rate": ["lr", "learning_rate", "base_lr", "init_lr", "max_lr", "min_lr", "eta", "学习率", "初始学习率"],
+    "batch_size": ["batch_size", "bs", "train_batch_size", "eval_batch_size", "per_device_train_batch_size", "micro_batch_size", "global_batch_size", "批大小", "批次大小"],
+    "epochs": ["epochs", "num_epochs", "max_epochs", "n_epochs", "num_train_epochs", "total_epochs", "训练轮数", "迭代轮数"],
+    "optimizer": ["optimizer", "optim", "opt", "优化器"],
+    "weight_decay": ["weight_decay", "wd", "l2_reg", "权重衰减"],
+    "dropout": ["dropout", "dropout_rate", "drop_rate", "attn_dropout", "丢弃率"],
+    "seed": ["seed", "random_seed", "manual_seed", "torch_seed", "np_seed", "seeds", "随机种子"],
+    "repeat_count": ["num_runs", "n_runs", "repeats", "n_repeats", "num_seeds", "k_folds", "n_splits", "replicates", "重复次数", "平行实验次数", "平行样数"],
+    "precision": ["precision", "mixed_precision", "dtype", "fp16", "bf16", "混合精度", "计算精度"],
+    "scheduler": ["scheduler", "lr_scheduler", "lr_schedule", "学习率调度器"],
+    "grad_clip": ["grad_clip", "max_grad_norm", "clip_grad", "梯度裁剪"],
+    "backbone": ["backbone", "model_name", "arch", "architecture", "骨干网络", "模型架构"],
+    "max_seq_len": ["max_len", "max_seq_len", "context_length", "block_size", "最大序列长度"],
+    "hidden_dim": ["hidden_dim", "hidden_size", "d_model", "embed_dim", "隐藏层维度"],
+    "num_layers": ["num_layers", "n_layers", "depth", "层数", "网络层数"],
+    "warmup_steps": ["warmup_steps", "warmup_ratio", "warmup_epochs", "预热步数"],
+    "split_ratio": ["split_ratio", "train_val_test", "test_size", "val_size", "数据集划分", "划分比例"],
+    "temperature": ["temperature", "temp", "reaction_temp", "reaction_temperature", "synthesis_temp", "hydrothermal_temp", "t_k", "t_c", "反应温度", "合成温度", "水热温度", "晶化温度", "体系温度", "测试温度"],
+    "calcination_temp": ["calcination_temp", "calcination_temperature", "annealing_temp", "sintering_temp", "pyrolysis_temp", "焙烧温度", "煅烧温度", "退火温度", "热解温度", "碳化温度"],
+    "heating_rate": ["heating_rate", "ramp_rate", "cooling_rate", "升温速率", "加热速率", "降温速率"],
+    "reaction_time": ["reaction_time", "calcination_time", "holding_time", "aging_time", "residence_time", "hydrothermal_time", "duration", "反应时间", "焙烧时间", "煅烧时间", "保温时间", "水热时间", "晶化时间", "陈化时间", "停留时间"],
+    "pressure": ["pressure", "press", "p_bar", "p_mpa", "partial_pressure", "total_pressure", "反应压力", "体系压力", "总压", "分压"],
+    "stirring_speed": ["stirring_speed", "rotation_speed", "agitation_speed", "centrifuge_speed", "rpm", "转速", "搅拌转速", "搅拌速度", "离心转速"],
+    "flow_rate": ["flow_rate", "gas_flow", "carrier_flow", "feed_rate", "流速", "流量", "气体流量", "载气流速", "进料流速"],
+    "space_velocity": ["space_velocity", "ghsv", "whsv", "lhsv", "空速", "体积空速", "质量空速", "液时空速"],
+    "molar_ratio": ["molar_ratio", "feed_ratio", "atomic_ratio", "mass_ratio", "si_al_ratio", "摩尔比", "投料比", "原子比", "质量比", "硅铝比", "水硅比"],
+    "catalyst_loading": ["catalyst_loading", "catalyst_mass", "catalyst_amount", "catalyst_dosage", "metal_loading", "mass_loading", "催化剂用量", "催化剂质量", "投加量", "负载量", "金属负载量"],
+    "ph": ["ph", "ph_value", "initial_ph", "ph值", "酸碱度", "初始ph"],
+    "concentration": ["concentration", "molarity", "precursor_conc", "electrolyte_conc", "initial_conc", "浓度", "初始浓度", "前驱体浓度", "电解液浓度", "质量分数"],
+    "solvent": ["solvent", "reaction_medium", "dispersant", "eluent", "溶剂", "反应介质", "分散剂", "流动相"],
+    "atmosphere": ["atmosphere", "carrier_gas", "gas_env", "reaction_gas", "气氛", "反应气氛", "保护气", "焙烧气氛", "载气"],
+    "potential": ["potential", "voltage", "applied_potential", "overpotential", "voltage_window", "电位", "电压", "外加电位", "过电位", "电压窗口"],
+    "current_density": ["current_density", "scan_rate", "电流密度", "扫描速率", "扫速"],
+    "encut": ["encut", "ecutwfc", "cutoff_energy", "plane_wave_cutoff", "截断能", "平面波截断能"],
+    "kpoints": ["kpoints", "k_points", "kmesh", "k_grid", "k点", "k点网格", "布里渊区采样"],
+    "ediff": ["ediff", "ediffg", "scf_tol", "force_tol", "energy_convergence", "能量收敛标准", "力收敛标准", "收敛判据"],
+    "timestep": ["timestep", "dt", "time_step", "时间步长", "积分步长"],
+    "ensemble": ["ensemble", "thermostat", "barostat", "系综", "控温器", "控压器"],
+    "instrument": ["instrument", "spectrometer", "diffractometer", "analyzer", "workstation", "表征仪器", "测试仪器", "仪器型号", "电化学工作站", "色谱型号"],
+    "purity": ["purity", "grade", "reagent_grade", "纯度", "试剂纯度", "试剂规格"]
+  },
+  "domain_key_groups": {
+    "computational_ml": ["learning_rate", "batch_size", "epochs", "optimizer", "weight_decay", "dropout", "precision", "scheduler", "grad_clip", "backbone", "max_seq_len", "hidden_dim", "num_layers", "warmup_steps"],
+    "wetlab_chemistry_materials": ["calcination_temp", "heating_rate", "reaction_time", "stirring_speed", "flow_rate", "space_velocity", "molar_ratio", "catalyst_loading", "ph", "concentration", "solvent", "atmosphere", "potential", "current_density", "instrument", "purity"],
+    "simulation_dft_md": ["encut", "kpoints", "ediff", "timestep", "ensemble"]
   },
   "environment_patterns": {
     "hardware": [
       "(?:NVIDIA|GeForce|Tesla|RTX|A100|H100|V100|T4|L40S?|RTX\\s*\\d{4}|AMD\\s+EPYC|Intel\\s+Xeon|Apple\\s+M\\d)[^\\n,;]{0,60}",
-      "(?:gpu|device)\\s*[:=]\\s*['\"]?([A-Za-z0-9_\\s:+/-]{2,40})"
+      "(?:gpu|device)\\s*[:=：]\\s*['\"]?([A-Za-z0-9_\\s:+/-]{2,40})"
     ],
     "software": [
-      "(?:python|pytorch|torch|tensorflow|cuda|cudnn|scikit-learn|sklearn|numpy|scipy|transformers|rdkit|gromacs|lammps|vasp|gaussian)\\s*(?:==|>=|<=|:|=|v)?\\s*\\d+(?:\\.\\d+){0,3}[A-Za-z0-9+._-]*"
+      "(?:python|pytorch|torch|tensorflow|jax|cuda|cudnn|scikit-learn|sklearn|numpy|scipy|transformers|rdkit|gromacs|lammps|vasp|gaussian|cp2k|orca|materials\\s+studio|aspen\\s+plus)\\s*(?:==|>=|<=|:|=|：|v)?\\s*\\d+(?:\\.\\d+){0,3}[A-Za-z0-9+._-]*"
+    ],
+    "instruments": [
+      "(?:Bruker|Rigaku|Micromeritics|Thermo\\s+Scientific|Thermo\\s+Fisher|Shimadzu|Agilent|PerkinElmer|Malvern|JEOL|FEI|Hitachi|Metrohm|CHI\\s*\\d{3,4}[A-Za-z]*|Autolab|Bio-Logic)[^\\n,;。；]{0,50}",
+      "\\b(?:XRD|XPS|BET|SEM|TEM|HRTEM|HAADF-STEM|FT-IR|FTIR|Raman|UV-Vis|GC-MS|GC-TCD|GC-FID|HPLC|ICP-OES|ICP-MS|TG-DSC|TGA|NH3-TPD|H2-TPR|CO2-TPD|EPR|NMR|EIS|LSV|CV)\\b"
     ],
     "cli_command": [
-      "(?:^|\\n)\\s*(?:python3?|torchrun|accelerate|deepspeed|bash|sh|mpirun|gmx|lmp)\\s+[^\\n]{5,240}"
+      "(?:^|\\n)\\s*(?:python3?|torchrun|accelerate|deepspeed|bash|sh|mpirun|srun|gmx|lmp|vasp_std)\\s+[^\\n]{5,240}"
     ],
     "dataset_version": [
-      "(?:dataset|corpus|benchmark)\\s*(?:name|version)?\\s*[:=]\\s*['\"]?([A-Za-z0-9_./\\s-]{2,60})",
+      "(?:dataset|corpus|benchmark)\\s*(?:name|version)?\\s*[:=：]\\s*['\"]?([A-Za-z0-9_./\\s-]{2,60})",
+      "\\bCAS\\s*[:#：]?\\s*\\d{2,7}-\\d{2}-\\d\\b",
       "\\bv\\d+(?:\\.\\d+){1,2}\\b"
     ]
   }

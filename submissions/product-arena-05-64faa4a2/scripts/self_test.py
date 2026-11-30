@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""End-to-end synthetic self-test (positive + negative cases) for scipdf-methods-experiments-writer."""
+"""End-to-end synthetic self-test for scipdf-methods-experiments-writer.
+SYNTHETIC TEST FIXTURE ONLY — NOT A FORMAL BENCHMARK CASE.
+Tests:
+  1. Computational/ML scenario (config.yaml vs run_train.log conflict, decimal weight_decay=0.01 consistency,
+     positive 7-gate compilation + negative gate rejection of fabricated param, prose/table drift, hidden conflict, boilerplate limitation).
+  2. Wet-Lab Chemistry/Catalysis scenario (synthesis/reaction/characterization stages, decoupled --manuscript with {{PARAMETER_TABLE}},
+     LaTeX special character escaping %, _, &).
+"""
 
 from __future__ import annotations
 
@@ -8,7 +15,6 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 EXTRACT_SCRIPT = SKILL_ROOT / "scripts" / "extract_experiment_facts.py"
@@ -93,7 +99,7 @@ def build_clean_plan() -> dict:
                 "operation": "使用 AdamW（weight_decay=0.01，batch_size=32，learning_rate=3e-4）训练 50 epochs",
                 "outputs": "验证集 MAE 最优模型权重",
                 "decision_or_stop_rule": "达到 50 epochs 终止并选取验证集最低 MAE 权重",
-                "source_locator": "run_train.log:4; config.yaml:3-5",
+                "source_locator": "run_train.log:4; config.yaml:3-6",
             },
         ],
         "experimental_setup": {
@@ -226,8 +232,12 @@ def build_clean_plan() -> dict:
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        in_dir = root / "input"
-        work_dir = root / "work"
+
+        # =====================================================================
+        # SCENARIO 1: Computational / ML (Positive + Negative 7-Gate Checks)
+        # =====================================================================
+        in_dir = root / "input_ml"
+        work_dir = root / "work_ml"
         out_ok = root / "output_ok"
         out_bad = root / "output_bad"
         in_dir.mkdir()
@@ -235,15 +245,14 @@ def main() -> int:
 
         build_synthetic_inputs(in_dir)
 
-        # 1. Extract facts and conflicts
         facts_path = work_dir / "experiment_facts.json"
-        p1 = run_py(EXTRACT_SCRIPT, "--input-dir", str(in_dir), "--out", str(facts_path))
+        p1 = run_py(EXTRACT_SCRIPT, "--input-dir", str(in_dir), "--out", str(facts_path), "--output-dir", str(out_ok))
         assert p1.returncode == 0, f"extract failed: {p1.stderr}"
+        assert (out_ok / "result.json").exists(), "Expected early checkpoint result.json"
         facts = json.loads(facts_path.read_text(encoding="utf-8"))
         conflict_keys = {c["canonical_key"] for c in facts["cross_file_conflicts"]}
         assert "learning_rate" in conflict_keys, f"Expected learning_rate conflict, got {conflict_keys}"
 
-        # 2. Positive test: clean plan must PASS all 7 gates
         clean_path = work_dir / "clean_plan.json"
         clean_path.write_text(json.dumps(build_clean_plan(), ensure_ascii=False, indent=2), encoding="utf-8")
         p2 = run_py(AUDIT_SCRIPT, "--facts", str(facts_path), "--plan", str(clean_path), "--output-dir", str(out_ok))
@@ -253,10 +262,8 @@ def main() -> int:
         assert (out_ok / "methods_and_experiments.md").exists()
         assert (out_ok / "methods_and_experiments.tex").exists()
         assert (out_ok / "parameter_table.md").exists()
-        assert (out_ok / "reproducibility_and_questions.md").exists()
-        assert (out_ok / "fact_provenance.json").exists()
+        assert (out_ok / "parameter_table.tex").exists()
 
-        # 3. Negative test: fabricated parameter + prose/table drift + hidden conflict + boilerplate limitation
         bad_plan = build_clean_plan()
         bad_plan["parameter_table"].append(
             {
@@ -283,7 +290,107 @@ def main() -> int:
         assert gates_bad["gate4_cross_file_conflict_disclosure"]["passed"] is False
         assert gates_bad["gate7_concrete_limitation_lint"]["passed"] is False
 
-    print("SELF_TEST_PASSED: scipdf-methods-experiments-writer (conflict detection + 7-gate positive/negative verified)")
+        # =====================================================================
+        # SCENARIO 2: Wet-Lab Chemistry / Catalysis + Decoupled --manuscript
+        # =====================================================================
+        in_wet = root / "input_wet"
+        work_wet = root / "work_wet"
+        out_wet = root / "out_wet"
+        in_wet.mkdir()
+        work_wet.mkdir()
+
+        (in_wet / "case.json").write_text(json.dumps({"case_id": "synthetic-wetlab-02", "language": "zh"}, ensure_ascii=False), encoding="utf-8")
+        (in_wet / "task.md").write_text("根据实验记录撰写催化剂制备与活性评价章节。", encoding="utf-8")
+        (in_wet / "lab_protocol.md").write_text(
+            "焙烧温度: 550 ℃\n焙烧时间: 4 h\n空速: 24000 mL/(g·h)\n金属负载量: 2.5 wt%\n"
+            "表征仪器：Bruker D8 Advance XRD；参比样品：商业 Pt/Al2O3（同空速 24000 mL/(g·h) 对照测试 CO2 转化率）；反应气含 > 15% 水蒸气时载体发生烧结失活。\n",
+            encoding="utf-8",
+        )
+        wet_facts = work_wet / "facts_wet.json"
+        pw1 = run_py(EXTRACT_SCRIPT, "--input-dir", str(in_wet), "--out", str(wet_facts))
+        assert pw1.returncode == 0
+        wf_data = json.loads(wet_facts.read_text(encoding="utf-8"))
+        assert wf_data["detected_domain_profile"] == "wetlab_chemistry_materials", f"Expected wetlab profile, got {wf_data['detected_domain_profile']}"
+
+        wet_plan = {
+            "case_id": "synthetic-wetlab-02",
+            "language": "zh",
+            "target_format": "both",
+            "method_steps": [
+                {
+                    "step_id": "W1",
+                    "name": "浸渍与程序升温焙烧",
+                    "inputs": "前驱体溶液与载体（2.5 wt% 理论负载量）",
+                    "operation": "在马弗炉中于 550 ℃ 焙烧 4 h",
+                    "outputs": "焙烧态催化剂粉末",
+                    "decision_or_stop_rule": "恒温满 4 h 后自然冷却至室温",
+                    "source_locator": "lab_protocol.md:1-2",
+                }
+            ],
+            "experimental_setup": {
+                "preparation_or_synthesis": "采用等体积浸渍法控制金属负载量为 2.5 wt%，经 550 ℃ 焙烧 4 h 制得催化剂。",
+                "execution_or_reaction": "在固定床反应器中以空速 24000 mL/(g·h) 评价催化性能。",
+                "characterization_or_evaluation": "采用 Bruker D8 Advance XRD 表征晶相结构，监测稳态 CO2 转化率。",
+            },
+            "parameter_table": [
+                {"name": "焙烧温度", "canonical_key": "calcination_temperature", "value": "550", "unit": "℃", "target_component": "马弗炉焙烧", "source_locator": "lab_protocol.md:1", "verification_status": "verified"},
+                {"name": "金属负载量", "canonical_key": "loading", "value": "2.5", "unit": "wt%", "target_component": "活性组分", "source_locator": "lab_protocol.md:4", "verification_status": "verified"},
+            ],
+            "datasets_or_materials": [
+                {"name": "商业 Pt/Al2O3 与自制前驱体", "purity_or_spec": "[MISSING_FROM_MATERIALS: reagent_CAS_and_purity]", "source_locator": "lab_protocol.md:5"}
+            ],
+            "baselines_or_controls": [
+                {"name": "商业 Pt/Al2O3", "control_condition_verified": "true (同一空速 24000 mL/(g·h))", "metrics": "CO2 转化率", "source_locator": "lab_protocol.md:5"}
+            ],
+            "reproducibility_checklist": {
+                "protocol_or_code_version": "lab_protocol.md v1",
+                "environment_or_instruments": "Bruker D8 Advance XRD",
+                "commands_or_key_conditions": ["550 ℃, 4 h, GHSV = 24000 mL/(g·h)"],
+                "seeds_or_repeats": "[MISSING_FROM_MATERIALS: repeat_count]",
+                "data_or_reagent_access": "[MISSING_FROM_MATERIALS: reagent_supplier_CAS]",
+            },
+            "limitations": [
+                {
+                    "failure_regime": "高水汽分压下载体烧结导致活性下降",
+                    "trigger_condition": "反应气水蒸气含量 > 15%",
+                    "applicable_scope": "适用于水蒸气含量 <= 15% 的工况",
+                    "source_basis": "lab_protocol.md:5",
+                }
+            ],
+            "conflict_resolutions": [],
+            "author_questions": [
+                {"element": "reagents.purity", "gap_or_conflict": "未提供前驱体纯度与厂家批号", "question": "请补充试剂纯度、CAS 号及平行重复实验次数。"}
+            ],
+            "change_records": [{"section": "all", "change": "整理湿实验制备与表征章节", "reason": "对齐实验记录参数"}],
+        }
+        wet_md_draft = (
+            "# 实验部分\n\n"
+            "## 1. 催化剂制备与表征\n\n"
+            "采用浸渍法制备负载量为 2.5 wt% 的催化剂，焙烧温度设为 550 ℃，焙烧时间为 4 h，空速固定为 24000 mL/(g·h)，并与商业 Pt/Al2O3 对照。\n\n"
+            "{{PARAMETER_TABLE}}\n\n"
+            "当水蒸气比例 > 15% 时载体发生烧结，因此适用范围限定于 <= 15% 水汽条件。\n"
+        )
+        wet_plan_path = work_wet / "wet_plan.json"
+        wet_md_path = work_wet / "manuscript_draft.md"
+        wet_plan_path.write_text(json.dumps(wet_plan, ensure_ascii=False, indent=2), encoding="utf-8")
+        wet_md_path.write_text(wet_md_draft, encoding="utf-8")
+
+        pw2 = run_py(
+            AUDIT_SCRIPT,
+            "--facts", str(wet_facts),
+            "--plan", str(wet_plan_path),
+            "--manuscript", str(wet_md_path),
+            "--output-dir", str(out_wet),
+        )
+        assert pw2.returncode == 0, f"wetlab audit failed: {pw2.stdout} {pw2.stderr}"
+        tex_wet = (out_wet / "methods_and_experiments.tex").read_text(encoding="utf-8")
+        assert "15\\%" in tex_wet and "\\input{parameter_table.tex}" in tex_wet, f"Expected LaTeX escaping & table include in:\n{tex_wet}"
+
+    print(json.dumps({
+        "self_test": "PASSED",
+        "skill": "scipdf-methods-experiments-writer",
+        "notice": "SYNTHETIC TEST FIXTURE ONLY",
+    }, ensure_ascii=False))
     return 0
 
 

@@ -2,85 +2,85 @@
 name: scipdf-citation-manager
 description: >
   End-to-end academic reference and citation management Skill for scientific manuscripts
-  (Markdown, plain text, LaTeX, DOCX) and multi-format bibliography libraries (BibTeX, RIS,
-  EndNote .enw, CNKI exports, CSL-JSON, plain-text lists). Performs claim-level citation placement,
-  explainable multi-tier deduplication (preprint vs published, bilingual titles, cross-database
-  exports with anti-false-merge guards), deterministic in-text and bibliography synchronized
-  renumbering (GB/T 7714-2015 numeric & author-year, APA 7th, IEEE, Vancouver), format conversion,
-  and 6-gate source verification & claim-to-reference alignment auditing.
+  (Markdown, plain text, LaTeX, DOCX, PDF, and embedded-bibliography drafts) and multi-format
+  libraries (BibTeX, RIS, EndNote .enw/.xml, CNKI exports, PubMed .nbib/MEDLINE, CSV/TSV,
+  JSON/JSONL, reference PDFs). Trigger when inserting/relocating citations, synchronizing and
+  renumbering in-text markers and reference lists, deduplicating bilingual/preprint/multi-DB
+  references, converting styles (GB/T 7714-2015 numeric & author-year, APA 7th, IEEE, Vancouver,
+  Nature, ACS, Chicago, Footnote numeric, LaTeX BibTeX), or auditing citation authenticity and
+  claim-to-reference alignment. Do NOT trigger for open-ended literature search without local
+  materials, standalone prose drafting of full paper sections without citation management, or
+  non-academic copyediting unrelated to references/attributions.
 ---
 
 # Academic Reference & Citation Management Skill (`scipdf-citation-manager`)
 
 ## 1. Purpose, Core Guarantees & Triggering Boundary
 
-Use this Skill whenever the task requires inserting/relocating citations, synchronizing/renumbering in-text references and bibliography lists after edits, deduplicating/merging multi-source reference libraries, converting reference formats (BibTeX / RIS / EndNote / CNKI ↔ GB/T 7714—2015 / APA 7th / IEEE / Vancouver), or verifying citation authenticity and claim-to-reference alignment.
+- **Positive Trigger Conditions**: Inserting or relocating claim-level citations; synchronizing/renumbering in-text markers, tables/captions, footnotes, and reference lists after edits; deduplicating multi-source libraries (BibTeX, RIS, EndNote `.enw`/`.xml`, CNKI, PubMed `.nbib`, CSV/TSV, JSON/JSONL, reference PDFs, or embedded `References`/`参考文献` sections); converting citation styles; auditing fabricated/orphan citations and claim-to-reference alignment.
+- **Negative Trigger Conditions (Value Boundary)**: Do not use as an internet search crawler (operates deterministically on local `/input` files without fabricating external metadata), nor for standalone full-paper drafting where no reference/citation task is requested.
 
 This Skill enforces four non-negotiable guarantees:
-1. **挂得对 (Claim-Level Placement)**: Place citations directly at the specific claim clause or sentence requiring attribution—never blindly dump all citations at paragraph end or attach them to figure/table captions unless specifically citing the figure source. Support multi-citation compression (`[1-3]` / `[1–3]`), multi-sentence shared citations, sequential numeric, author-year, and footnote formats.
-2. **编得顺 (Synchronized Renumbering & Cross-References)**: After insertion, deletion, reordering, or section merging, deterministically renumber every in-text marker (main body, captions, footnotes, appendices) AND the final reference list in exact synchronized order—zero gaps, zero duplicate numbers, consistent bracket/superscript formatting.
-3. **收得净 (Explainable Deduplication with Anti-False-Merge Guard)**: Merge duplicate records across BibTeX/RIS/EndNote/CNKI exports, bilingual titles, and preprint (`arXiv`/`bioRxiv`) vs. published versions with explicit merge rationale and field provenance—while **never** false-merging distinct works by the same author in the same year or entries with distinct valid DOIs.
-4. **对得上 (Source Verification & Claim-to-Reference Honesty)**: Never fabricate DOIs, page numbers, authors, or bibliographic records. Ground every citation in the actual input library/files; flag orphan citations, uncited entries, missing required metadata fields, fabricated/unverifiable references, and claim-to-reference mismatches or insufficient metadata evidence transparently.
+1. **挂得对 (Claim-Level Placement)**: Place citations directly at the specific claim clause or sentence requiring attribution—never blindly dump all citations at paragraph end or attach them to figure/table captions unless attributing the figure source. Supports sequential numeric (`[1-3]` / `<sup>1–3</sup>`), author-year (`(Zhang et al., 2023a)`), LaTeX (`\cite{...}`), and **footnote numeric (`[^1]`)** styles.
+2. **编得顺 (Lossless Synchronized Renumbering & Zero-Copy Patching)**: Preserves Markdown tables, bullet/numbered lists, code/math blocks, DOCX tables/footnotes, and LaTeX environments verbatim. Pre-links existing `[k]`, `\cite{key}`, and `(Author, Year)` markers across **untouched** sentences so Zero-Copy Patch edits renumber the entire manuscript and strip old embedded `## References` / `## 参考文献` sections without ever duplicating bibliography blocks.
+3. **收得净 (Explainable Bilingual & Preprint Deduplication + Transitive Guard)**: Merges duplicate records across BibTeX/RIS/EndNote/CNKI/PubMed/PDFs, preprint (`arXiv`/`bioRxiv`) vs. peer-reviewed versions, and **bilingual CNKI Chinese (`王明`) ↔ English (`Wang, Ming`) records** via a built-in CJK-surname-to-Pinyin matcher—while enforcing a **Transitive Anti-False-Merge Guard** so distinct DOIs or same-author-same-year distinct works are never merged directly or transitively.
+4. **对得上 (Source Verification & Claim-to-Reference Honesty)**: Never fabricates DOIs, page numbers, venues, or bibliographic records. Extracts abstracts and full-text snippets from reference PDFs when provided; flags orphan citations, missing fields, field conflicts, and `insufficient_evidence_in_metadata` or `mismatch` claims transparently.
 
 ---
 
 ## 2. Runtime Contract & Output Layout (Harbor / Local)
 
 - **Skill root**: `/skills/weekly-skill` (or local `submissions/product-arena-03-429cc14d`).
-- **Inputs**: `/input/case.json`, `/input/task.md`, manuscript files (`.md`, `.txt`, `.tex`, `.docx`, `.json`), and bibliography files (`.bib`, `.ris`, `.enw`, `.txt`, `.json`, `.csv`). Always inspect the actual files first.
-- **Working directory**: `/app/work` (normalized library, dedup report, citation edit plan).
+- **Inputs**: `/input/case.json`, `/input/task.md`, manuscript files (`.md`, `.txt`, `.tex`, `.docx`, `.pdf`, or inline `case.json` fields), and bibliography files (`.bib`, `.ris`, `.enw`, `.xml`, `.nbib`, `.csv`, `.tsv`, `.json`, `.jsonl`, `.txt`, `papers/*.pdf`, or embedded manuscript bibliographies).
+- **Working directory**: `/app/work` (`parsed_case.json`, `deduped_refs.json`, `citation_plan_draft.json`, `citation_plan.json`).
 - **Final deliverables**: `/app/output/`:
-  - `manuscript_updated.<ext>` (editable manuscript with synchronized citations)
-  - `references_formatted.md` (clean formatted reference list in the requested target style)
-  - `references_clean.bib` and `references_clean.ris` (deduplicated, field-enriched portable libraries)
-  - `dedup_and_merge_report.json` and `dedup_and_merge_report.md` (explainable merge decisions + `kept_separate_audit` + field conflicts)
-  - `citation_audit_report.json` and `citation_audit_report.md` (6-gate audit, old→new renumbering map, claim-to-reference verification matrix, missing fields & anomalies)
-  - `result.json` (preserves `case_id` and **ALL** original `output_contract` fields from `/input/case.json`, plus honest `status`, `sources`, `uncertainty`, and `change_records`)
+  - `manuscript_updated.md` (plus `manuscript_updated.tex` for LaTeX and styled `manuscript_updated.docx` + PDF/PNG previews when Office tools exist)
+  - `references_formatted.md`, `references_clean.bib`, and `references_clean.ris`
+  - `dedup_and_merge_report.json` & `dedup_and_merge_report.md` (merge rationale + `kept_separate_audit` + `field_conflicts`)
+  - `citation_audit_report.json` & `citation_audit_report.md` (6-gate audit, `old_to_new_map`, claim-to-reference matrix, `human_review_items`)
+  - `result.json` (contract-safe: preserves `case_id` and binds all `output_contract` properties/required fields without dumping raw JSON-Schema definitions)
 
 ---
 
 ## 3. Standard Execution Pipeline (4 Steps)
 
-### Step 1: Parse Manuscript & Multi-Format Reference Libraries
-Run `scripts/parse_bib_and_manuscript.py`:
+### Step 1: Parse Manuscript, Embedded Bibliographies & Multi-Format Libraries (Early Partial `result.json`)
+Run `scripts/parse_bib_and_manuscript.py` (passing `--output-dir /app/output` writes an immediate honest partial `result.json` early):
 
 ```bash
 python /skills/weekly-skill/scripts/parse_bib_and_manuscript.py \
   --case /input/case.json \
   --task /input/task.md \
-  --out /app/work/parsed_case.json
+  --out /app/work/parsed_case.json \
+  --output-dir /app/output
 ```
 
-Deterministically parses:
-- BibTeX (`.bib`), RIS (`.ris`), EndNote Tagged (`.enw`), CNKI exports (`SrcDatabase`/`Title`/`Author`/`Year`), CSL-JSON/JSON, and plain-text numbered or author-year reference lists.
-- Manuscript sentences (`S001`, `S002`, ...) with section labels and existing citation markers (`[1]`, `[1,2]`, `[1-3]`, `\cite{...}`, `(Author et al., 2020)`), detecting potential paragraph-end dumps, caption-attached citations, orphan markers, and missing metadata fields.
+- Safely separates manuscript vs. bibliography roles in `case.json` (supporting inline manuscript text and inline reference arrays without path-length errors).
+- Automatically splits and parses embedded `## References` / `## 参考文献` / `\begin{thebibliography}` sections at the bottom of manuscripts (`orig_number` preserved, duplicate reference headings prevented).
+- Losslessly preserves Markdown tables, lists, code/math blocks, DOCX tables/footnotes, and LaTeX preamble/environments.
 
-### Step 2: Run Explainable Multi-Tier Deduplication & Field Enrichment
+### Step 2: Explainable Deduplication, Bilingual Merging & Pre-Linked Draft Generation
 Run `scripts/deduplicate_refs.py`:
 
 ```bash
 python /skills/weekly-skill/scripts/deduplicate_refs.py \
   --parsed /app/work/parsed_case.json \
   --rules /skills/weekly-skill/resources/dedup_rules.json \
-  --out /app/work/deduped_refs.json
+  --out /app/work/deduped_refs.json \
+  --draft-plan /app/work/citation_plan_draft.json
 ```
 
-Applies 4 deterministic tiers:
-- **Tier 1 (Persistent ID)**: Exact normalized DOI or arXiv ID match.
-- **Tier 2 (Preprint ↔ Published)**: High title similarity (`>= 0.90`) + author surname overlap (`>= 0.50`) + year difference `<= 2`; promotes the peer-reviewed published record to canonical while preserving preprint ID/URL in `merged_versions`.
-- **Tier 3 (Cross-Database / Bilingual)**: High title similarity (`>= 0.92`) + author overlap + year diff `<= 1`, or matched bilingual title pair (`title_zh`/`title_en`) + matching authors/year/DOI.
-- **Anti-False-Merge Guard**: Distinct valid DOIs or same-author-same-year papers with distinct titles (`similarity < 0.75`) are explicitly recorded under `kept_separate_audit` and **never** merged.
-- **Field Provenance & Conflicts**: Enriches complementary missing fields (e.g., DOI from BibTeX, abstract from RIS, Chinese title from CNKI) without inventing data; any conflicting field (e.g., different years or page ranges) is logged in `field_conflicts` for human confirmation.
+- Executes 4 deterministic tiers (`Tier1` DOI/arXiv/PMID, `Tier2` Preprint↔Published & PDF Full-Text↔Metadata, `Tier3` Cross-DB, `Tier3B` Bilingual CNKI Chinese↔English via CJK-Pinyin surname & English-title / year-volume-page matching) with **Transitive Anti-False-Merge Guard**.
+- Automatically resolves existing citations (`[k]`, `^[k]`, `<sup>k</sup>`, `[^k]`, `\cite{key}`, `(Author, Year)`) across all manuscript sentences into canonical `{{CITE:REFxxx}}` placeholders and emits **`/app/work/citation_plan_draft.json`**.
 
-### Step 3: Build Claim-Level Citation Plan (`citation_plan.json` — Supports Zero-Copy Patch Mode!)
-Read `/app/work/parsed_case.json`, `/app/work/deduped_refs.json`, `/input/case.json` (`output_contract`), and `/input/task.md`.
-Write `/app/work/citation_plan.json` following `templates/citation_plan_schema.json`:
-1. **Satisfy `output_contract` verbatim**: Check exact requested output filenames (e.g., `.tex`, `.bib`, `.docx`, `.md`) and top-level `result.json` fields before finalizing.
-2. Select the target citation style (`gbt7714_numeric`, `gbt7714_author_year`, `apa7`, `ieee`, `vancouver`, `nature`, `acs`, `chicago_author_year`, `latex_bibtex`) from the task specification (default to `gbt7714_numeric` if unspecified and log in `uncertainty`).
-3. **Zero-Copy Patch Mode (CRITICAL for long manuscripts)**: You only need to list sentences whose citations are being inserted, relocated, replaced, renumbered, or deleted in `sentences` (or `sentence_patches`) using canonical `{{CITE:REF001}}` / `{{CITE:REF001,REF002}}` placeholders. `sync_format_and_verify.py` automatically merges your patches onto the complete `parsed_case.json` manuscript backbone so **zero untouched paragraphs are ever dropped**, cutting token usage by >60%! (For `.tex` manuscripts, `manuscript_updated.tex` + `references_clean.bib` are emitted natively.)
-4. Record a **claim-to-reference verification entry** for every cited `(sentence_id, ref_id)` pair:
-   - `alignment_status`: `supported` | `partial_support` | `mismatch` | `insufficient_evidence_in_metadata` | `fabricated_or_unverified`
-   - `evidence_basis`: Concrete comparison between the manuscript claim and the reference's title/abstract/full-text snippet in the provided inputs. **Never** claim `supported` if only a bare title exists and the quantitative claim cannot be verified—mark `insufficient_evidence_in_metadata` honestly!
+### Step 3: Build Claim-Level Citation Plan (`citation_plan.json` — Pre-Linked Draft or Zero-Copy Patch Mode)
+Inspect `/app/work/citation_plan_draft.json`, `/app/work/deduped_refs.json`, `/input/case.json`, and `/input/task.md`, then write `/app/work/citation_plan.json` (schema: `templates/citation_plan_schema.json`):
+1. **Target Style**: Choose `gbt7714_numeric`, `gbt7714_author_year`, `apa7`, `ieee`, `vancouver`, `nature`, `acs`, `chicago_author_year`, `footnote_numeric`, or `latex_bibtex`.
+2. **Two Token-Efficient Authoring Modes**:
+   - **Zero-Copy Patch Mode (Recommended for long manuscripts)**: Set `"patch_mode": true` and list **only** sentences being modified, inserted (`"insert_after_sentence_id": "S003"`), relocated, or deleted (`"action": "delete"`) in `"sentence_patches"` (or `"sentences"`). Untouched sentences keep their full text/tables AND their pre-linked existing citations are automatically preserved and renumbered in sequence!
+   - **Full Draft Edit Mode**: Copy `/app/work/citation_plan_draft.json` to `/app/work/citation_plan.json` and refine `{{CITE:REFxxx}}` positions directly.
+   - Note: Avoid leaving old markers next to placeholders (`[2]{{CITE:REF001}}`); `sync_format_and_verify.py` also auto-strips residual adjacent markers as a safety net.
+3. **Claim-to-Reference Alignment (`claim_alignments`)**: Record `(sentence_id, ref_id)` verification (`supported` | `partial_support` | `mismatch` | `insufficient_evidence_in_metadata` | `fabricated_or_unverified`) grounded in actual title/abstract/PDF full-text snippets.
 
 ### Step 4: Synchronize Numbering, Convert Formats & Run 6-Gate Audit
 Run `scripts/sync_format_and_verify.py`:
@@ -94,31 +94,18 @@ python /skills/weekly-skill/scripts/sync_format_and_verify.py \
   --out-dir /app/output
 ```
 
-The script deterministically executes:
-- **Order-of-First-Appearance Numbering** (for `gbt7714_numeric`, `ieee`, `vancouver`) with range compression (`[1-3]` / `[1–3]`) and old-to-new renumbering map (`old_to_new_map`), OR **Alphabetical Author-Year Formatting** (for `apa7`, `gbt7714_author_year`) with automatic `2023a / 2023b` disambiguation.
-- **Multi-Format Export**: Formatted Markdown reference list, clean deduplicated `.bib` and `.ris`.
-- **6 Automated Quality Gates**:
-  1. `Gate1_NoOrphanCitations`: Every in-text citation resolves to a real deduplicated record (flags unknown/fabricated IDs as `ERROR`).
-  2. `Gate2_BibliographySync`: Exact 1:1 correspondence between cited set and bibliography list (`uncited_library_entries` cleanly separated).
-  3. `Gate3_ContiguousNumbering`: Strict `1..N` continuity with zero gaps/duplicates (for numeric styles) and valid disambiguation letters (for author-year).
-  4. `Gate4_MetadataCompleteness`: Flags missing required fields per target style (`author`, `title`, `year`, `venue`, `volume/pages`, `doi`) and malformed DOIs without fabricating them.
-  5. `Gate5_ClaimAlignmentCoverage`: Verifies every cited `(sentence_id, ref_id)` has an explicit claim-alignment record and surfaces `mismatch` / `fabricated_or_unverified` / `insufficient_evidence_in_metadata` items into `human_review_items`.
-  6. `Gate6_PlacementHygiene`: Flags unreviewed caption-attached citations or suspicious single-point paragraph dumps (`>= 5` refs lumped only at paragraph end).
-
-If any hard `ERROR` appears in `/app/output/citation_audit_report.json` (e.g., typo in a `ref_id`), fix `citation_plan.json` and re-run Step 4.
+Runs 6 deterministic quality gates (`Gate1_NoOrphanCitations`, `Gate2_BibliographySync`, `Gate3_ContiguousNumbering` including duplicate/adjacent bracket detection `[2][1]`, `Gate4_MetadataCompleteness`, `Gate5_ClaimAlignmentCoverage`, `Gate6_PlacementHygiene`). Fix any `ERROR` in `citation_audit_report.json` and re-run Step 4.
 
 ---
 
-## 4. Handling Edge Cases & Anomalies
+## 4. Base-Agent vs. Skill-Agent Comparison & Value Boundary
 
-| Anomaly / Edge Case | Required Action |
-| :--- | :--- |
-| **Fabricated / non-existent citation in draft** | Never invent metadata to rescue it; mark `fabricated_or_unverified`, retain an explicit `[UNVERIFIED_CITE]` flag in audit report, and add to `human_review_items`. |
-| **Missing DOI / volume / issue / pages** | Leave field empty or omit per target style rules; log in `missing_fields` and `human_review_items`—never guess page numbers or DOIs. |
-| **Same author + same year, different papers** | Never merge; preserve both records, log in `kept_separate_audit`, and apply `2023a / 2023b` in author-year styles. |
-| **Preprint + peer-reviewed version** | Merge into canonical published version, keep preprint ID in `merged_versions` and `merge_rationale`, and check for title/year drift. |
-| **Bilingual (ZH/EN) mixed reference list** | Apply Chinese punctuation / `等` for CJK entries and English punctuation / `et al.` for Latin entries under GB/T 7714—2015. |
-| **Corrupted or unsupported file format** | Log parse warning honestly in `uncertainty` and continue with all readable files, emitting `status: "partial"`. |
+| Failure Mode on Real Manuscripts | Base Agent (Prompt-Only) | Skill-Equipped Agent (`scipdf-citation-manager`) |
+| :--- | :--- | :--- |
+| **Long-manuscript renumbering drift** | Misses mid-paragraph `[k]` updates after inserting/deleting a citation; truncates tables or untouched sections under 16k token limits. | **Zero-Copy Patch Mode + Pre-Linked Backbone**: 100% lossless preservation of untouched prose/tables/LaTeX; deterministic `1..N` order-of-first-appearance renumbering. |
+| **Embedded `## References` duplication** | Appends a second `## References` block while leaving stale `[1]..[N]` list above. | Auto-splits and parses embedded `References` / `参考文献` / `thebibliography` in Step 1, emitting a single synchronized bibliography. |
+| **Bilingual CNKI + SCI & Preprint duplicates** | Either leaves `arXiv` + journal or CNKI Chinese (`王明`) + BibTeX (`Wang, Ming`) duplicated, or false-merges two 2023 papers by `Zhang, W.`. | 4-tier explainable union-find with 180-surname CJK↔Pinyin matcher + **Transitive Anti-False-Merge Guard** (`kept_separate_audit`). |
+| **Hallucinated metadata & silent mismatch** | Invents missing DOIs/pages or outputs `[Venue Missing]` on arXiv preprints. | Zero fabrication; formats `[EB/OL]`/`[C]`/`[M]`/`[D]` accurately and logs `missing_fields` + `claim_alignments` for audit. |
 
 ---
 
@@ -127,5 +114,3 @@ If any hard `ERROR` appears in `/app/output/citation_audit_report.json` (e.g., t
 ```bash
 python /skills/weekly-skill/scripts/self_test.py
 ```
-
-Validates multi-format parsing (BibTeX + RIS + CNKI), preprint↔published deduplication, same-author-same-year non-merge guard, citation insertion/deletion/reordering with contiguous renumbering & `[1-3]` compression, GB/T 7714—2015 + APA 7th + BibTeX + RIS export, orphan/fabrication rejection, and claim-mismatch reporting.
